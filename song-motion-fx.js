@@ -1,42 +1,48 @@
 window.SongMotionFx = (() => {
   'use strict';
 
+  const sourceFilmBase = 'https://github.com/turbodog111/vp/releases/download/your-reality-videos-v1/';
+  function withSourceFilm(track) {
+    return Object.freeze({...track, sourceFilm: Object.freeze({ title: track.title,
+      url: sourceFilmBase + track.key + '.mp4' })});
+  }
+
   const tracks = Object.freeze({
-    'songs/dan salvato feat. jillian ashcraft - your reality': Object.freeze({
+    'songs/dan salvato feat. jillian ashcraft - your reality': withSourceFilm({
       key: 'your-reality', theme: 'your-reality', bpm: 105, beatOffset: .321,
       title: 'Your Reality', data: './songs/motion/your-reality.json',
       lyrics: './songs/lyrics/aligned/your-reality.json',
       source: 'https://www.youtube.com/watch?v=CAL4WMpBNs0'
     }),
-    'songs/the juicebox feat. vannamelon - your reality (pop punk cover)': Object.freeze({
+    'songs/the juicebox feat. vannamelon - your reality (pop punk cover)': withSourceFilm({
       key: 'your-reality-pop-punk', theme: 'your-reality', bpm: 120.01, beatOffset: .016,
       title: 'Your Reality (Pop Punk Cover)', data: './songs/motion/your-reality-pop-punk.json',
       lyrics: './songs/lyrics/aligned/your-reality-pop-punk.json',
       source: 'https://www.youtube.com/watch?v=JGwhp0PKcX0'
     }),
-    'songs/caleb hyles - your reality': Object.freeze({
+    'songs/caleb hyles - your reality': withSourceFilm({
       key: 'your-reality-caleb-hyles', theme: 'your-reality', bpm: 105, beatOffset: .25,
       title: 'Your Reality', data: './songs/motion/your-reality-caleb-hyles.json',
       lyrics: './songs/lyrics/aligned/your-reality-caleb-hyles.json',
       source: 'https://www.youtube.com/watch?v=jwa1Bf_pIV4'
     }),
-    'songs/falkkone feat. rena - your reality (intense symphonic metal cover)': Object.freeze({
+    'songs/falkkone feat. rena - your reality (intense symphonic metal cover)': withSourceFilm({
       key: 'your-reality-metal', theme: 'your-reality-metal', bpm: 105.01, beatOffset: .286,
       title: 'Your Reality (Intense Symphonic Metal Cover)', data: './songs/motion/your-reality-metal.json',
       lyrics: './songs/lyrics/aligned/your-reality-metal.json',
       source: 'https://www.youtube.com/watch?v=7XW6AeZXEWM'
     }),
-    'songs/cement city feat. kalcium - your reality (cement city remix)': Object.freeze({
+    'songs/cement city feat. kalcium - your reality (cement city remix)': withSourceFilm({
       key: 'your-reality-cement-city', theme: 'your-reality', bpm: 103, beatOffset: .291,
       title: 'Your Reality (Cement City Remix)', data: './songs/motion/your-reality-cement-city.json',
       lyrics: './songs/lyrics/aligned/your-reality-cement-city.json', source: 'https://www.youtube.com/watch?v=26SrUUL70U4'
     }),
-    'songs/kamex - your reality (kamex remix)': Object.freeze({
+    'songs/kamex - your reality (kamex remix)': withSourceFilm({
       key: 'your-reality-kamex', theme: 'your-reality', bpm: 105, beatOffset: .071,
       title: 'Your Reality (Kamex Remix)', data: './songs/motion/your-reality-kamex.json',
       lyrics: './songs/lyrics/aligned/your-reality-kamex.json', source: 'https://www.youtube.com/watch?v=-_jRKsmrixc'
     }),
-    'songs/spyder1246 - your reality (metalized)': Object.freeze({
+    'songs/spyder1246 - your reality (metalized)': withSourceFilm({
       key: 'your-reality-metalized', theme: 'your-reality-metal', bpm: 115, beatOffset: .31,
       title: 'Your Reality (Metalized)', data: './songs/motion/your-reality-metalized.json',
       source: 'https://www.youtube.com/watch?v=dOLeGHuycEk'

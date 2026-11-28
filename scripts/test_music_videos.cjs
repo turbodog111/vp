@@ -157,7 +157,7 @@ test('My Way: theatre by default, official video on request, remembered per song
   const c = vm.createContext({
     REFERENCE_VIDEO_TRACKS: { [myWay.path]: { url: 'my-way.mp4' }, [videoOnly.path]: { url: 'pdoom.mp4' } },
     window: { SongMotionFx: { track: song => song === myWay ? { theme: 'my-way' } : null } },
-    songVisualModes: {}, currentSong: () => myWay,
+    songVisualModes: {}, unavailableFilmPath: null, currentSong: () => myWay,
   });
   vm.runInContext(['hasTheatreAndVideo', 'songVisualMode', 'referenceVideoTrack'].map(extract).join('\n'), c);
   assert.equal(c.songVisualMode(myWay), 'theatre');
@@ -169,6 +169,88 @@ test('My Way: theatre by default, official video on request, remembered per song
   assert.equal(c.referenceVideoTrack(videoOnly).url, 'pdoom.mp4');
   assert.match(APP, /function activeFxTheme[\s\S]{0,200}referenceVideoTrack\(song\)[\s\S]{0,120}SongMotionFx\?\.track\(song\)/,
     'video mode is checked before the theatre');
+});
+
+test('Your Reality: exactly seven source films; each belongs to the recording and edit that plays', () => {
+  const { release, videos } = read('songs/videos/your-reality-sources.json');
+  const fx = engine(), seen = new Set(), sources = new Set();
+  const c = vm.createContext({ window: { SongMotionFx: fx }, songVisualModes: {},
+    unavailableFilmPath: null, REFERENCE_VIDEO_TRACKS: {}, currentSong: () => null });
+  vm.runInContext(['hasTheatreAndVideo', 'songVisualMode', 'referenceVideoTrack'].map(extract).join('\n'), c);
+  for (const movie of videos) {
+    const song = { path: movie.recording }, config = fx.track(song);
+    const receipt = read('songs/imports/' + config.key + '.json');
+    assert.equal(movie.recordingSha256, receipt.outputAudioSha256);
+    assert.equal(movie.recordingSha256, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, song.path))).digest('hex'));
+    assert.equal(movie.source, receipt.source); assert.equal(movie.source, config.source);
+    assert.equal(movie.channel, receipt.sourceChannel);
+    assert.equal(movie.startInUpload, receipt.trimStart || 0);
+    assert.ok(Math.abs(movie.videoDuration - receipt.duration) < .075);
+    assert.equal(movie.width, 1920); assert.equal(movie.height, 1080);
+    assert.match(movie.sha256, /^[0-9a-f]{64}$/); assert.match(movie.aacPacketSha256, /^[0-9a-f]{64}$/);
+    assert.ok(movie.bytes > 100000);
+    assert.equal(c.songVisualMode(song), 'video', 'source film is the default');
+    assert.equal(c.referenceVideoTrack(song).url, 'https://github.com/turbodog111/vp/releases/download/' + release + '/' + movie.asset);
+    c.songVisualModes[song.path] = 'theatre';
+    assert.equal(c.referenceVideoTrack(song), null);
+    c.songVisualModes[song.path] = 'video'; c.unavailableFilmPath = song.path;
+    assert.equal(c.songVisualMode(song), 'theatre', 'a failed remote film uses the local scene');
+    assert.equal(c.songVisualModes[song.path], 'video', 'an outage does not overwrite the preference');
+    c.unavailableFilmPath = null;
+    assert.equal(c.referenceVideoTrack(song), config.sourceFilm);
+    seen.add(movie.asset); sources.add(movie.source);
+  }
+  assert.equal(seen.size, 7); assert.equal(sources.size, 7);
+  const remix = { path: read('songs/imports/your-reality-ink-static.json').recording };
+  assert.ok(fx.track(remix)); assert.equal(c.songVisualMode(remix), null);
+  assert.equal(c.referenceVideoTrack(remix), null, 'no other performance substituted for a local remix');
+});
+
+test('reference player loads only on screen, follows paused seeks and cannot restart at a shorter video tail', async () => {
+  let attrs = new Map(), plays = 0, loads = 0, nowView = false;
+  const movie = { url: 'https://example.com/verified.mp4', title: 'test' };
+  const song = { path: 'songs/test.m4a' };
+  const v = { dataset: {}, duration: 19.98, currentTime: 0, readyState: 2, paused: true,
+    seeking: false, ended: false, playbackRate: 1,
+    hasAttribute: key => attrs.has(key), removeAttribute: key => attrs.delete(key),
+    setAttribute: (key,val) => attrs.set(key,val), toggleAttribute: () => {},
+    set src(url) { attrs.set('src',url); }, load: () => { loads++; },
+    pause() { this.paused = true; }, play() { plays++; this.paused = false; return Promise.resolve(); } };
+  const c = vm.createContext({ referenceVideo:v, currentSong:()=>song, referenceVideoTrack:()=>movie,
+    window:{SongMotionFx:{track:()=>({sourceFilm:movie})}}, isNowViewActive:()=>nowView,
+    audioElementMatchesCurrentSong:()=>true, audio:{currentTime:2.03,playbackRate:1,paused:true,readyState:4},
+    document:{hidden:false,body:{classList:{remove(){},toggle(){}}}}, performance:{now:()=>2000},
+    tetoFxEnabled:true, referenceVideoGeneration:0, referenceVideoPlayPending:false,
+    referenceVideoFailed:false, lastReferenceVideoCorrectionAt:0 });
+  vm.runInContext(extract('syncReferenceVideo'), c);
+  c.syncReferenceVideo(); assert.equal(loads,0);
+  nowView=true; c.document.hidden=true; c.syncReferenceVideo(); assert.equal(loads,0);
+  c.document.hidden=false; c.syncReferenceVideo(); assert.equal(loads,1);
+  assert.equal(v.currentTime,2.03); assert.equal(plays,0);
+  c.audio.currentTime=2.16; c.syncReferenceVideo(); assert.equal(v.currentTime,2.16);
+  c.audio.paused=false; c.syncReferenceVideo(); await Promise.resolve(); assert.equal(plays,1);
+  v.ended=true; v.paused=true; v.currentTime=v.duration; c.audio.currentTime=20;
+  c.syncReferenceVideo(true); assert.equal(plays,1);
+  nowView=false; song.path='songs/another.m4a'; c.syncReferenceVideo();
+  assert.equal(attrs.has('src'),false); assert.equal(v.dataset.songPath,undefined);
+});
+
+test('only a current movie error falls back; selecting Video retries it without restarting the song', () => {
+  let renders=0, saves=0;
+  const song={path:'songs/cover.m4a'}, cfg={sourceFilm:{url:'cover.mp4'}};
+  const c=vm.createContext({currentSong:()=>song,window:{SongMotionFx:{track:()=>cfg}},
+    referenceVideo:{hasAttribute:()=>true,error:{code:2},dataset:{songPath:'other'},pause(){}},
+    songVisualModes:{[song.path]:'video'}, unavailableFilmPath:null, referenceVideoFailed:false,
+    renderedFxTheme:'reference-video', document:{body:{classList:{remove(){}}}}, showToast(){},
+    updateFxState:()=>renders++, writeSetting:()=>saves++, syncReferenceVideo(){},
+    scheduleNowLayoutSync(){}, isNowViewActive:()=>true, audio:{paused:false,currentTime:35}});
+  vm.runInContext(['hasTheatreAndVideo','songVisualMode','setSongVisualMode','onReferenceVideoError'].map(extract).join('\n'),c);
+  c.onReferenceVideoError(); assert.equal(renders,0);
+  c.referenceVideo.dataset.songPath=song.path; c.onReferenceVideoError();
+  assert.equal(c.songVisualMode(),'theatre'); assert.equal(saves,0); assert.equal(renders,1);
+  c.setSongVisualMode('video');
+  assert.equal(c.songVisualMode(),'video'); assert.equal(saves,1); assert.equal(renders,2);
+  assert.equal(c.audio.currentTime,35); assert.equal(c.audio.paused,false);
 });
 
 test('a recording renamed only in capitalization keeps its saved EQ', () => {

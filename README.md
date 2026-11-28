@@ -109,6 +109,22 @@ vocal arrangements have separate word timings in `songs/lyrics/aligned/`.
 The pop-punk spoken intro remains uncaptioned, and Caleb's 3:00.655 music edit
 retains its original playlist identity and edited lyric clock.
 
+Seven **Your Reality** recordings open on their actual YouTube picture in Now
+Playing when **FX for supported songs** is on. **Theatre / Video** remembers the
+choice for each rendition. Each standalone MP4 includes the original VP AAC
+packets. Inside VP the movie is muted: pausing, seeking, volume and EQ still
+operate on the same local song. If a movie cannot load,
+its theatre takes over without changing the saved preference. Ink & Static 360
+is a local audio remix with no verified corresponding YouTube upload.
+
+The [seven 1080p MP4s](https://github.com/turbodog111/vp/releases/tag/your-reality-videos-v1)
+are release assets so the Pages build doesn't republish the movies. Upload IDs,
+music edits, dimensions and checksums are in [the film receipts](songs/videos/your-reality-sources.json).
+To rebuild, download the video streams and their info JSONs to a temporary
+directory using the YouTube URLs in the import receipts; run
+`python3.12 scripts/prepare_reality_videos.py RAW OUTPUT`. The script checks
+the existing audio fingerprints and compares decoded pictures against the source.
+
 ## Music videos
 
 Free, demons, Can't Steal My Joy, the three Mesmerizer recordings, both Kuu ni Naru

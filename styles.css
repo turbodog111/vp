@@ -5050,6 +5050,8 @@ body.reference-video-active #view-now.view.active {
   background: #000;
 }
 body.reference-video-active .reference-video { display: block; }
+/* Keep the actual upload unobstructed. An explicitly previewed local draft can still overlay it. */
+body.reference-video-active #view-now:has(> #reference-video[data-source-film]) #local-lyric-overlay[data-lyric-source="prepared"] { display: none; }
 /* Songs with both a theatre and the official video can switch between them. */
 .visual-mode-switch {
   position: absolute;
@@ -5077,7 +5079,12 @@ body.reference-video-active .reference-video { display: block; }
   cursor: pointer;
 }
 .visual-mode-switch button[aria-pressed="true"] { color: #2a1426; background: #ff8fb8; }
-.visual-mode-switch button:focus-visible { outline: 2px solid #39c5bb; outline-offset: 2px; }
+.visual-mode-switch a:not([hidden]) {
+  display: grid; place-items: center; min-width: 28px; min-height: 26px;
+  color: #fff; font-size: 16px; line-height: 1; text-decoration: none;
+  border-left: 1px solid rgba(255,255,255,.24);
+}
+.visual-mode-switch :is(button,a):focus-visible { outline: 2px solid #39c5bb; outline-offset: 2px; }
 body.reference-video-active #view-now .now-stage,
 body.reference-video-active #view-now .wave-panel,
 body.reference-video-active #view-now .spatial-guide,

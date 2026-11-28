@@ -2499,9 +2499,9 @@ function beatPulseForProfile(profile, time) {
   return Math.pow(1 - phase, 4.2);
 }
 
-// Songs with both an in-app theatre and the official video let the listener
-// choose; the theatre is the default and the choice is remembered per song.
+// A failed film temporarily uses its theatre without overwriting the saved choice.
 let songVisualModes = loadSongVisualModes();
+let unavailableFilmPath = null;
 
 function loadSongVisualModes() {
   try {
@@ -2512,18 +2512,21 @@ function loadSongVisualModes() {
   }
 }
 
-function hasTheatreAndVideo(song = currentSong()) {
-  return !!(song && REFERENCE_VIDEO_TRACKS[song.path] && window.SongMotionFx?.track(song));
+function hasTheatreAndVideo(song = currentSong(), motion = window.SongMotionFx?.track(song)) {
+  return !!(song && motion && (motion.sourceFilm || REFERENCE_VIDEO_TRACKS[song.path]));
 }
 
-function songVisualMode(song = currentSong()) {
-  if (!hasTheatreAndVideo(song)) return null;
-  return songVisualModes[song.path] === 'video' ? 'video' : 'theatre';
+function songVisualMode(song = currentSong(), motion = window.SongMotionFx?.track(song)) {
+  if (!hasTheatreAndVideo(song, motion)) return null;
+  if (unavailableFilmPath === song.path) return 'theatre';
+  const saved = songVisualModes[song.path];
+  return saved === 'video' || saved === 'theatre' ? saved : motion.sourceFilm ? 'video' : 'theatre';
 }
 
 function setSongVisualMode(mode) {
   const song = currentSong();
   if (!hasTheatreAndVideo(song) || (mode !== 'video' && mode !== 'theatre')) return;
+  if (unavailableFilmPath === song.path) unavailableFilmPath = null;
   songVisualModes = { ...songVisualModes, [song.path]: mode };
   writeSetting('vp_song_visual_modes', JSON.stringify(songVisualModes));
   renderedFxTheme = null;
@@ -2536,7 +2539,14 @@ function setSongVisualMode(mode) {
 function syncVisualModeSwitch() {
   const control = $('visual-mode-switch');
   if (!control) return;
-  const mode = tetoFxEnabled ? songVisualMode() : null;
+  const song = currentSong(), motion = window.SongMotionFx?.track(song);
+  const mode = tetoFxEnabled ? songVisualMode(song, motion) : null;
+  const link = $('visual-source-upload');
+  if (link) {
+    link.hidden = !(mode && motion?.sourceFilm);
+    if (link.hidden) link.removeAttribute('href');
+    else link.href = motion.source;
+  }
   control.hidden = !mode;
   if (!mode) return;
   control.querySelectorAll('[data-visual-mode]').forEach(button => {
@@ -2545,8 +2555,9 @@ function syncVisualModeSwitch() {
 }
 
 function referenceVideoTrack(song = currentSong()) {
-  const track = REFERENCE_VIDEO_TRACKS[song?.path] || null;
-  if (track && songVisualMode(song) === 'theatre') return null;
+  const motion = window.SongMotionFx?.track(song);
+  const track = motion?.sourceFilm || REFERENCE_VIDEO_TRACKS[song?.path] || null;
+  if (track && songVisualMode(song, motion) === 'theatre') return null;
   return track;
 }
 
@@ -2555,8 +2566,9 @@ function syncReferenceVideo(forceSeek = false) {
   const song = currentSong();
   const track = referenceVideoTrack(song);
   const shouldLoad = tetoFxEnabled && !!track;
-  const shouldShow = shouldLoad && isNowViewActive() && audioElementMatchesCurrentSong(audio);
-  if (!shouldLoad) {
+  const shouldShow = shouldLoad && !document.hidden && isNowViewActive() && audioElementMatchesCurrentSong(audio);
+  // Don't fetch large films just because a playlist advanced in the background.
+  if (!shouldLoad || (!shouldShow && referenceVideo.dataset.songPath !== song?.path)) {
     referenceVideo.pause();
     if (referenceVideo.hasAttribute('src')) {
       referenceVideo.removeAttribute('src');
@@ -2576,6 +2588,8 @@ function syncReferenceVideo(forceSeek = false) {
     referenceVideoPlayPending = false;
     lastReferenceVideoCorrectionAt = 0;
     referenceVideo.dataset.songPath = song.path;
+    referenceVideo.muted = true;
+    referenceVideo.toggleAttribute('data-source-film', !!window.SongMotionFx?.track(song)?.sourceFilm);
     referenceVideo.setAttribute('aria-label', `${track.title} music video`);
     referenceVideo.src = track.url;
     referenceVideo.load();
@@ -2587,19 +2601,22 @@ function syncReferenceVideo(forceSeek = false) {
     return;
   }
   if (referenceVideo.readyState < 1) return;
-  const target = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+  const time = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+  const target = Number.isFinite(referenceVideo.duration) ? Math.min(time, referenceVideo.duration) : time;
   const drift = Math.abs(referenceVideo.currentTime - target);
   const now = performance.now();
-  if (!referenceVideo.seeking && (forceSeek || (drift > 0.35 && now - lastReferenceVideoCorrectionAt > 1000))) {
+  if (!referenceVideo.seeking && drift > 0.018 && (forceSeek || (audio.paused ? drift > 0.05 :
+      drift > 0.35 && now - lastReferenceVideoCorrectionAt > 1000))) {
     try {
-      referenceVideo.currentTime = Math.min(target, referenceVideo.duration || target);
+      referenceVideo.currentTime = target;
       lastReferenceVideoCorrectionAt = now;
     } catch (error) {
       console.warn('Reference video seek failed:', error);
     }
   }
   if (referenceVideo.playbackRate !== audio.playbackRate) referenceVideo.playbackRate = audio.playbackRate;
-  if (audio.paused || audio.seeking || audio.readyState < 3 || document.hidden) {
+  if (audio.paused || audio.seeking || audio.readyState < 3 ||
+      (referenceVideo.ended && target >= referenceVideo.duration - 0.018)) {
     referenceVideo.pause();
   } else if (referenceVideo.paused && !referenceVideoPlayPending) {
     referenceVideoPlayPending = true;
@@ -2618,13 +2635,24 @@ function syncReferenceVideo(forceSeek = false) {
 
 referenceVideo?.addEventListener('loadedmetadata', () => syncReferenceVideo(true));
 referenceVideo?.addEventListener('seeked', () => syncReferenceVideo());
-referenceVideo?.addEventListener('error', () => {
+function onReferenceVideoError() {
   if (!referenceVideo.hasAttribute('src') || !referenceVideo.error) return;
+  const song = currentSong();
+  if (referenceVideo.dataset.songPath !== song?.path) return;
   referenceVideoFailed = true;
   referenceVideo.pause();
   document.body.classList.remove('reference-video-active');
+  if (hasTheatreAndVideo(song)) {
+    unavailableFilmPath = song.path;
+    renderedFxTheme = null;
+    updateFxState();
+    if (audio.paused && isNowViewActive()) drawWaveform(true);
+    showToast('!', 'Video unavailable; showing the theatre. Choose Video to retry.');
+    return;
+  }
   showToast('!', 'Video unavailable; audio still works');
-});
+}
+referenceVideo?.addEventListener('error', onReferenceVideoError);
 referenceVideo?.addEventListener('click', () => togglePlay());
 document.addEventListener('visibilitychange', () => syncReferenceVideo(true));
 $('visual-mode-switch')?.addEventListener('click', event => {
