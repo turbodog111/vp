@@ -191,6 +191,9 @@ const $ = (id) => document.getElementById(id);
 let audio = $('audio');
 const referenceVideo = $('reference-video');
 let referenceVideoSource = null;
+let referenceVideoStartTime = null;
+let referenceVideoSeekLead = 0;
+let referenceVideoRunningCorrection = false;
 let referenceVideoFailed = false;
 let lastReferenceVideoCorrectionAt = 0;
 let referenceVideoPlayPending = false;
@@ -2589,6 +2592,9 @@ function syncReferenceVideo(forceSeek = false) {
     referenceVideoFailed = false;
     referenceVideoPlayPending = false;
     lastReferenceVideoCorrectionAt = 0;
+    referenceVideoSeekLead = 0;
+    referenceVideoRunningCorrection = false;
+    referenceVideoStartTime = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
     referenceVideo.dataset.songPath = song.path;
     referenceVideo.muted = true;
     referenceVideo.toggleAttribute('data-source-film', !!window.SongMotionFx?.track(song)?.sourceFilm);
@@ -2609,27 +2615,43 @@ function syncReferenceVideo(forceSeek = false) {
   document.body.classList.toggle('reference-video-active', shouldShow && !referenceVideoFailed);
   if (!shouldShow || referenceVideoFailed) {
     referenceVideo.pause();
+    referenceVideoStartTime = audio.currentTime;
     return;
   }
   if (referenceVideo.readyState < 1) return;
   const time = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
   const target = Number.isFinite(referenceVideo.duration) ? Math.min(time, referenceVideo.duration) : time;
-  const drift = Math.abs(referenceVideo.currentTime - target);
+  const offset = target - referenceVideo.currentTime;
+  const drift = Math.abs(offset);
   const now = performance.now();
-  if (!referenceVideo.seeking && drift > 0.018 && (forceSeek || (audio.paused ? drift > 0.05 :
-      drift > 0.35 && now - lastReferenceVideoCorrectionAt > 1000))) {
+  const running = !audio.paused && !audio.seeking && audio.readyState >= 3;
+  const runningCorrection = running && !forceSeek && !referenceVideo.paused && referenceVideo.readyState >= 3 &&
+    drift > .065 && now - lastReferenceVideoCorrectionAt > 730;
+  const jump = !referenceVideo.seeking && drift > .018 && (forceSeek || (!running && drift > .04) || runningCorrection);
+  if (jump) {
     try {
-      referenceVideo.currentTime = target;
+      // A WebKit seek can itself consume a few video frames. Measure the
+      // remaining error from a settled correction, rather than guessing a fixed offset.
+      if (runningCorrection && referenceVideoRunningCorrection)
+        referenceVideoSeekLead = Math.max(-.45, Math.min(.45, referenceVideoSeekLead + offset));
+      referenceVideoRunningCorrection = runningCorrection;
+      const corrected = target + (runningCorrection ? referenceVideoSeekLead : 0);
+      referenceVideo.currentTime = Math.max(0, Math.min(corrected, referenceVideo.duration || target));
       lastReferenceVideoCorrectionAt = now;
     } catch (error) {
       console.warn('Reference video seek failed:', error);
     }
   }
   if (referenceVideo.playbackRate !== audio.playbackRate) referenceVideo.playbackRate = audio.playbackRate;
-  if (audio.paused || audio.seeking || audio.readyState < 3 ||
-      (referenceVideo.ended && target >= referenceVideo.duration - 0.018)) {
+  if (!running || (referenceVideo.ended && target >= referenceVideo.duration - 0.018)) {
     referenceVideo.pause();
+    referenceVideoStartTime = time;
+    referenceVideoRunningCorrection = false;
   } else if (referenceVideo.paused && !referenceVideoPlayPending) {
+    // Unpaused is not necessarily advancing yet, especially after a remote seek.
+    if (referenceVideoStartTime !== null && Math.abs(time - referenceVideoStartTime) < .012) return;
+    referenceVideoStartTime = null;
+    lastReferenceVideoCorrectionAt = now;
     referenceVideoPlayPending = true;
     const generation = referenceVideoGeneration;
     referenceVideo.play()
@@ -2644,7 +2666,11 @@ function syncReferenceVideo(forceSeek = false) {
   }
 }
 
-referenceVideo?.addEventListener('loadedmetadata', () => syncReferenceVideo(true));
+referenceVideo?.addEventListener('loadedmetadata', () => {
+  const tracks = referenceVideo.audioTracks;
+  for (let i = 0; i < (tracks?.length || 0); i++) tracks[i].enabled = false;
+  syncReferenceVideo(true);
+});
 referenceVideo?.addEventListener('seeked', () => syncReferenceVideo());
 function onReferenceVideoError(sourceFailed = false) {
   if (!referenceVideoSource || (!sourceFailed && !referenceVideo.error)) return;

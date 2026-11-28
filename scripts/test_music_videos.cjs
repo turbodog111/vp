@@ -207,7 +207,7 @@ test('Your Reality: exactly seven source films; each belongs to the recording an
 });
 
 test('reference player loads only on screen, follows paused seeks and cannot restart at a shorter video tail', async () => {
-  let attrs = new Map(), plays = 0, loads = 0, nowView = false;
+  let attrs = new Map(), plays = 0, loads = 0, nowView = false, now = 2000;
   const movie = { url: 'https://example.com/verified.mp4', title: 'test' };
   const song = { path: 'songs/test.m4a' };
   const v = { dataset: {}, duration: 19.98, currentTime: 0, readyState: 2, paused: true,
@@ -221,7 +221,8 @@ test('reference player loads only on screen, follows paused seeks and cannot res
     audioElementMatchesCurrentSong:()=>true, audio:{currentTime:2.03,playbackRate:1,paused:true,readyState:4},
     document:{hidden:false,body:{classList:{remove(){},toggle(){}}},
       createElement:name=>{assert.equal(name,'source');return {addEventListener(type,fn){this[type]=fn;}};}},
-    performance:{now:()=>2000}, referenceVideoSource:null,
+    performance:{now:()=>now}, referenceVideoSource:null, referenceVideoStartTime:null,
+    referenceVideoSeekLead:0, referenceVideoRunningCorrection:false,
     tetoFxEnabled:true, referenceVideoGeneration:0, referenceVideoPlayPending:false,
     referenceVideoFailed:false, lastReferenceVideoCorrectionAt:0 });
   vm.runInContext(extract('syncReferenceVideo'), c);
@@ -232,7 +233,14 @@ test('reference player loads only on screen, follows paused seeks and cannot res
   const old=v.source;
   assert.equal(v.currentTime,2.03); assert.equal(plays,0);
   c.audio.currentTime=2.16; c.syncReferenceVideo(); assert.equal(v.currentTime,2.16);
-  c.audio.paused=false; c.syncReferenceVideo(); await Promise.resolve(); assert.equal(plays,1);
+  c.audio.paused=false; c.syncReferenceVideo(); assert.equal(plays,0,'wait for actual audio movement');
+  c.audio.currentTime=2.19; c.syncReferenceVideo(); await Promise.resolve(); assert.equal(plays,1);
+  v.readyState=4; v.currentTime=c.audio.currentTime+.29; now+=1000;
+  c.syncReferenceVideo(); assert.equal(v.currentTime,c.audio.currentTime,'remove a settled lead');
+  c.audio.currentTime=3.19; v.currentTime=3.08; now+=1000;
+  c.syncReferenceVideo(); assert.ok(Math.abs(v.currentTime-3.30)<1e-9,'account for the last seek consuming 110 ms');
+  v.currentTime=3.17; now+=1000; c.syncReferenceVideo(); assert.equal(v.currentTime,3.17,'leave sub-frame-scale drift alone');
+  assert.equal(v.playbackRate,1); assert.equal(c.audio.currentTime,3.19,'never move the audio clock');
   v.ended=true; v.paused=true; v.currentTime=v.duration; c.audio.currentTime=20;
   c.syncReferenceVideo(true); assert.equal(plays,1);
   nowView=false; song.path='songs/another.m4a'; c.syncReferenceVideo();
