@@ -190,6 +190,7 @@ const $ = (id) => document.getElementById(id);
 // recreate the element to restore true native HTMLAudio routing (QuickTime-like).
 let audio = $('audio');
 const referenceVideo = $('reference-video');
+let referenceVideoSource = null;
 let referenceVideoFailed = false;
 let lastReferenceVideoCorrectionAt = 0;
 let referenceVideoPlayPending = false;
@@ -2570,8 +2571,9 @@ function syncReferenceVideo(forceSeek = false) {
   // Don't fetch large films just because a playlist advanced in the background.
   if (!shouldLoad || (!shouldShow && referenceVideo.dataset.songPath !== song?.path)) {
     referenceVideo.pause();
-    if (referenceVideo.hasAttribute('src')) {
-      referenceVideo.removeAttribute('src');
+    if (referenceVideoSource) {
+      referenceVideoSource = null;
+      referenceVideo.replaceChildren();
       delete referenceVideo.dataset.songPath;
       referenceVideoGeneration++;
       referenceVideoPlayPending = false;
@@ -2581,7 +2583,7 @@ function syncReferenceVideo(forceSeek = false) {
     document.body.classList.remove('reference-video-active');
     return;
   }
-  if (!referenceVideo.hasAttribute('src') || referenceVideo.dataset.songPath !== song.path) {
+  if (!referenceVideoSource || referenceVideo.dataset.songPath !== song.path) {
     referenceVideo.pause();
     referenceVideoGeneration++;
     referenceVideoFailed = false;
@@ -2591,7 +2593,16 @@ function syncReferenceVideo(forceSeek = false) {
     referenceVideo.muted = true;
     referenceVideo.toggleAttribute('data-source-film', !!window.SongMotionFx?.track(song)?.sourceFilm);
     referenceVideo.setAttribute('aria-label', `${track.title} music video`);
-    referenceVideo.src = track.url;
+    // GitHub release downloads are served as octet-stream. WebKit needs the
+    // MP4 type on a source element to select its decoder across the redirect.
+    const source = document.createElement('source');
+    source.type = 'video/mp4';
+    source.src = track.url;
+    source.addEventListener('error', () => {
+      if (referenceVideoSource === source) onReferenceVideoError(true);
+    }, { once: true });
+    referenceVideoSource = source;
+    referenceVideo.replaceChildren(source);
     referenceVideo.load();
     forceSeek = true;
   }
@@ -2635,8 +2646,8 @@ function syncReferenceVideo(forceSeek = false) {
 
 referenceVideo?.addEventListener('loadedmetadata', () => syncReferenceVideo(true));
 referenceVideo?.addEventListener('seeked', () => syncReferenceVideo());
-function onReferenceVideoError() {
-  if (!referenceVideo.hasAttribute('src') || !referenceVideo.error) return;
+function onReferenceVideoError(sourceFailed = false) {
+  if (!referenceVideoSource || (!sourceFailed && !referenceVideo.error)) return;
   const song = currentSong();
   if (referenceVideo.dataset.songPath !== song?.path) return;
   referenceVideoFailed = true;
@@ -2652,7 +2663,7 @@ function onReferenceVideoError() {
   }
   showToast('!', 'Video unavailable; audio still works');
 }
-referenceVideo?.addEventListener('error', onReferenceVideoError);
+referenceVideo?.addEventListener('error', () => onReferenceVideoError());
 referenceVideo?.addEventListener('click', () => togglePlay());
 document.addEventListener('visibilitychange', () => syncReferenceVideo(true));
 $('visual-mode-switch')?.addEventListener('click', event => {

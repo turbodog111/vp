@@ -214,39 +214,44 @@ test('reference player loads only on screen, follows paused seeks and cannot res
     seeking: false, ended: false, playbackRate: 1,
     hasAttribute: key => attrs.has(key), removeAttribute: key => attrs.delete(key),
     setAttribute: (key,val) => attrs.set(key,val), toggleAttribute: () => {},
-    set src(url) { attrs.set('src',url); }, load: () => { loads++; },
+    replaceChildren(source) { this.source=source; }, load: () => { loads++; },
     pause() { this.paused = true; }, play() { plays++; this.paused = false; return Promise.resolve(); } };
   const c = vm.createContext({ referenceVideo:v, currentSong:()=>song, referenceVideoTrack:()=>movie,
     window:{SongMotionFx:{track:()=>({sourceFilm:movie})}}, isNowViewActive:()=>nowView,
     audioElementMatchesCurrentSong:()=>true, audio:{currentTime:2.03,playbackRate:1,paused:true,readyState:4},
-    document:{hidden:false,body:{classList:{remove(){},toggle(){}}}}, performance:{now:()=>2000},
+    document:{hidden:false,body:{classList:{remove(){},toggle(){}}},
+      createElement:name=>{assert.equal(name,'source');return {addEventListener(type,fn){this[type]=fn;}};}},
+    performance:{now:()=>2000}, referenceVideoSource:null,
     tetoFxEnabled:true, referenceVideoGeneration:0, referenceVideoPlayPending:false,
     referenceVideoFailed:false, lastReferenceVideoCorrectionAt:0 });
   vm.runInContext(extract('syncReferenceVideo'), c);
   c.syncReferenceVideo(); assert.equal(loads,0);
   nowView=true; c.document.hidden=true; c.syncReferenceVideo(); assert.equal(loads,0);
   c.document.hidden=false; c.syncReferenceVideo(); assert.equal(loads,1);
+  assert.equal(v.source.type,'video/mp4'); assert.equal(v.source.src,movie.url);
+  const old=v.source;
   assert.equal(v.currentTime,2.03); assert.equal(plays,0);
   c.audio.currentTime=2.16; c.syncReferenceVideo(); assert.equal(v.currentTime,2.16);
   c.audio.paused=false; c.syncReferenceVideo(); await Promise.resolve(); assert.equal(plays,1);
   v.ended=true; v.paused=true; v.currentTime=v.duration; c.audio.currentTime=20;
   c.syncReferenceVideo(true); assert.equal(plays,1);
   nowView=false; song.path='songs/another.m4a'; c.syncReferenceVideo();
-  assert.equal(attrs.has('src'),false); assert.equal(v.dataset.songPath,undefined);
+  assert.equal(v.source,undefined); assert.equal(v.dataset.songPath,undefined);
+  assert.doesNotThrow(()=>old.error(),'an error dispatched after removing a source is ignored');
 });
 
 test('only a current movie error falls back; selecting Video retries it without restarting the song', () => {
   let renders=0, saves=0;
   const song={path:'songs/cover.m4a'}, cfg={sourceFilm:{url:'cover.mp4'}};
   const c=vm.createContext({currentSong:()=>song,window:{SongMotionFx:{track:()=>cfg}},
-    referenceVideo:{hasAttribute:()=>true,error:{code:2},dataset:{songPath:'other'},pause(){}},
+    referenceVideo:{error:null,dataset:{songPath:'other'},pause(){}}, referenceVideoSource:{},
     songVisualModes:{[song.path]:'video'}, unavailableFilmPath:null, referenceVideoFailed:false,
     renderedFxTheme:'reference-video', document:{body:{classList:{remove(){}}}}, showToast(){},
     updateFxState:()=>renders++, writeSetting:()=>saves++, syncReferenceVideo(){},
     scheduleNowLayoutSync(){}, isNowViewActive:()=>true, audio:{paused:false,currentTime:35}});
   vm.runInContext(['hasTheatreAndVideo','songVisualMode','setSongVisualMode','onReferenceVideoError'].map(extract).join('\n'),c);
-  c.onReferenceVideoError(); assert.equal(renders,0);
-  c.referenceVideo.dataset.songPath=song.path; c.onReferenceVideoError();
+  c.onReferenceVideoError(true); assert.equal(renders,0);
+  c.referenceVideo.dataset.songPath=song.path; c.onReferenceVideoError(true);
   assert.equal(c.songVisualMode(),'theatre'); assert.equal(saves,0); assert.equal(renders,1);
   c.setSongVisualMode('video');
   assert.equal(c.songVisualMode(),'video'); assert.equal(saves,1); assert.equal(renders,2);
