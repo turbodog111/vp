@@ -110,5 +110,12 @@
     "lines": 21,
     "status": "published",
     "audioSha256": "93b23e39bb964f771b078cab81b3b6990714b2472dd611c996bdeb95af2f84f0"
+  },
+  {
+    "recording": "songs/CG5 feat. Chloe DAGames - Your Reality (CG5 Remix).m4a",
+    "file": "your-reality-cg5.json",
+    "lines": 21,
+    "status": "published",
+    "audioSha256": "debbc0203e5eb360733b23319fc35890361406543f4a18cabd6030b687def21b"
   }
 ]

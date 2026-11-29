@@ -171,7 +171,7 @@ test('My Way: theatre by default, official video on request, remembered per song
     'video mode is checked before the theatre');
 });
 
-test('Your Reality: exactly seven source films; each belongs to the recording and edit that plays', () => {
+test('Your Reality: every YouTube import has its own film at source resolution on the recording clock', () => {
   const { release, videos } = read('songs/videos/your-reality-sources.json');
   const fx = engine(), seen = new Set(), sources = new Set();
   const c = vm.createContext({ window: { SongMotionFx: fx }, songVisualModes: {},
@@ -186,7 +186,8 @@ test('Your Reality: exactly seven source films; each belongs to the recording an
     assert.equal(movie.channel, receipt.sourceChannel);
     assert.equal(movie.startInUpload, receipt.trimStart || 0);
     assert.ok(Math.abs(movie.videoDuration - receipt.duration) < .075);
-    assert.equal(movie.width, 1920); assert.equal(movie.height, 1080);
+    const expectedSize = config.key === 'your-reality-lennycharz' ? [1280, 720] : [1920, 1080];
+    assert.deepEqual([movie.width, movie.height], expectedSize);
     assert.match(movie.sha256, /^[0-9a-f]{64}$/); assert.match(movie.aacPacketSha256, /^[0-9a-f]{64}$/);
     assert.ok(movie.bytes > 100000);
     assert.equal(c.songVisualMode(song), 'video', 'source film is the default');
@@ -200,7 +201,13 @@ test('Your Reality: exactly seven source films; each belongs to the recording an
     assert.equal(c.referenceVideoTrack(song), config.sourceFilm);
     seen.add(movie.asset); sources.add(movie.source);
   }
-  assert.equal(seen.size, 7); assert.equal(sources.size, 7);
+  const expectedSources = fs.readdirSync(path.join(root,'songs/imports'))
+    .filter(name => /^your-reality.*\.json$/.test(name)).map(name => read('songs/imports/'+name).source)
+    .filter(url => new URL(url).hostname === 'www.youtube.com');
+  assert.deepEqual([...sources].sort(), expectedSources.sort());
+  assert.equal(seen.size, expectedSources.length); assert.equal(videos.length, seen.size);
+  assert.ok(sources.has('https://www.youtube.com/watch?v=1ma2TuA5uhE'));
+  assert.ok(sources.has('https://www.youtube.com/watch?v=LVvUBcmJY1U'));
   const remix = { path: read('songs/imports/your-reality-ink-static.json').recording };
   assert.ok(fx.track(remix)); assert.equal(c.songVisualMode(remix), null);
   assert.equal(c.referenceVideoTrack(remix), null, 'no other performance substituted for a local remix');

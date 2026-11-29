@@ -23,6 +23,7 @@
   // The sung-lyric colours from the stage stylesheet: waiting, singing, sung.
   const WAITING = '#d7cbd3', SINGING = '#fff3ce', SUNG = '#ff9eac';
   const LEAD = 4.5;      // seconds of score visible ahead of the playhead
+  const guitarCover = key => key === 'your-reality-metalized' || key === 'your-reality-lennycharz';
 
   function arrangement(time) {
     return {
@@ -273,7 +274,7 @@
       line(c, rgba(near ? SINGING : '#b6a4b0', .22 + .5 * near), Math.max(1, h * (.0018 + .002 * near)));
     }
     clef(c,w*.032,lineY(w*.032,3),gap);
-    const source=m.variant==='your-reality-metalized'?'guitar':'vocals';
+    const source=guitarCover(m.variant)?'guitar':'vocals';
     for (const note of notes.between(m.data,source,sec-lead,sec+lead)) {
       const x = at(note.start), tailX = at(note.end);
       const y = lineY(x,4-note.step*.5);
@@ -399,9 +400,14 @@
   // MARK: frame
 
   function draw(c,w,h,m) {
-    const still=m.reducedMotion, b=still ? 12 : m.beats, sec=m.time;
-    const leadGuitar=m.variant==='your-reality-metalized';
-    const {tutti,solo,peak:climax,tail}=leadGuitar ? {
+    const still=m.reducedMotion, b=still ? 12 : m.beats;
+    // Keep one full-band lighting setup for the instrumental's reduced-motion view.
+    const sec=still && m.variant==='your-reality-lennycharz' ? 70 : m.time;
+    const leadGuitar=guitarCover(m.variant);
+    const {tutti,solo,peak:climax,tail}=m.variant==='your-reality-lennycharz' ? {
+      tutti:band(sec,49,58,114,121)+band(sec,126,137,170,180),
+      solo:band(sec,93,99,112,119),peak:band(sec,133,142,153,161),tail:ramp(sec,175,181)
+    } : leadGuitar ? {
       tutti:ramp(sec,8,15),solo:band(sec,96,103,121,128),
       peak:band(sec,133,143,150,158),tail:ramp(sec,(m.duration||196)-6,(m.duration||196)-.5)
     } : arrangement(sec);

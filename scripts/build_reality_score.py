@@ -20,7 +20,7 @@ SR = 22050
 MODEL_SHA = "34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd"
 PARTS = {"your-reality": "piano", "your-reality-caleb-hyles": "piano",
          "your-reality-pop-punk": "piano", "your-reality-metal": "vocals",
-         "your-reality-metalized": "guitar"}
+         "your-reality-metalized": "guitar", "your-reality-lennycharz": "guitar"}
 
 
 def digest(path):
@@ -28,7 +28,7 @@ def digest(path):
 
 
 def recording(key):
-    if key == "your-reality-metalized":
+    if PARTS[key] == "guitar":
         ref = ROOT / "songs/imports" / (key + ".json")
     else:
         ref = ROOT / "songs/lyrics/aligned" / (key + ".json")
@@ -135,7 +135,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("cache", type=Path)
-    parser.add_argument("tracks", nargs="*", help="selected recording keys (default: all five)")
+    parser.add_argument("tracks", nargs="*", help="selected recording keys (default: all scored recordings)")
     args = parser.parse_args()
     if set(args.tracks)-PARTS.keys():
         parser.error("unknown recording; expected one of: "+", ".join(PARTS))

@@ -19,8 +19,11 @@ const recordings = [
   ['your-reality-cement-city', 'Cement City feat. Kalcium - Your Reality (Cement City Remix).m4a'],
   ['your-reality-metalized', 'Spyder1246 - Your Reality (Metalized).m4a'],
   ['your-reality-kamex', 'Kamex - Your Reality (Kamex Remix).m4a'],
-  ['your-reality-ink-static', 'Joshua Glass & Gemini 4 Neon feat. Jillian Ashcraft - Your Reality (Ink & Static 360).m4a']
+  ['your-reality-ink-static', 'Joshua Glass & Gemini 4 Neon feat. Jillian Ashcraft - Your Reality (Ink & Static 360).m4a'],
+  ['your-reality-cg5', 'CG5 feat. Chloe DAGames - Your Reality (CG5 Remix).m4a'],
+  ['your-reality-lennycharz', 'LennyChaRz - Your Reality (Guitar Cover).m4a']
 ];
+const guitarInstrumentals = new Set(['your-reality-metalized', 'your-reality-lennycharz']);
 const dataFor = key => JSON.parse(fs.readFileSync(path.join(root, 'songs/motion', `${key}.json`)));
 const lyricFor = key => JSON.parse(fs.readFileSync(path.join(root, 'songs/lyrics/aligned', `${key}.json`)));
 const scenes = { OverrideFx: require('../override-fx.js'), RealityMetalFx: require('../your-reality-metal-fx.js'),
@@ -101,7 +104,8 @@ for (const [key, name] of recordings) {
     }
     assert.equal(data.sampleInterval, 0.04);
     assert.ok(Math.abs(data.bpm - { override: 204, 'petal-lament': 170, marshmary: 182, dynamite: 114, butter: 110, 'your-reality': 105, 'your-reality-metal': 105, 'your-reality-pop-punk': 120, 'your-reality-caleb-hyles': 105,
-      'your-reality-cement-city': 103, 'your-reality-metalized': 115, 'your-reality-kamex': 105, 'your-reality-ink-static': 105 }[key]) < 1);
+      'your-reality-cement-city': 103, 'your-reality-metalized': 115, 'your-reality-kamex': 105, 'your-reality-ink-static': 105,
+      'your-reality-cg5': 105, 'your-reality-lennycharz': 106 }[key]) < 1);
     assert.equal(config.bpm, data.bpm, 'fallback uses the measured tempo');
     assert.equal(config.beatOffset, data.beatOffset, 'fallback uses the measured phase');
   });
@@ -154,7 +158,7 @@ test('Your Reality: distinct stages, the full supplied sheet, independently time
   assert.equal(acts(25).tutti,0); assert.equal(acts(64).tutti,1);
   assert.equal(acts(102).solo,1); assert.equal(acts(144).peak,1); assert.equal(acts(171).tail,1);
   const pictures=[], timelines=[];
-  for (const [key,name] of recordings.filter(([k])=>k.startsWith('your-reality') && !['your-reality-metalized','your-reality-kamex'].includes(k))) {
+  for (const [key,name] of recordings.filter(([k])=>k.startsWith('your-reality') && !guitarInstrumentals.has(k) && k!=='your-reality-kamex')) {
     const recording='songs/'+name, config=api.track({path:recording});
     await api.activate(config); pictures.push(render(api,102));
     const entries=catalog.filter(e=>e.recording===recording); assert.equal(entries.length,1);
@@ -176,6 +180,8 @@ test('Your Reality: distinct stages, the full supplied sheet, independently time
       ? [[9,-1],[19,-1],[19.5,0],[48,5],[52,6],[59,-1],[64,7],[102,-1],[123,14],[128,-1],[148.5,19],[152,-1],[158,20],[160,-1]]
       : key === 'your-reality-cement-city'
       ? [[9,-1],[12,0],[43,5],[48,6],[54,-1],[63,7],[102,-1],[134,-1],[160,19],[165,-1],[168,20],[172,-1]]
+      : key === 'your-reality-cg5'
+      ? [[5,-1],[12,0],[22,1],[28.1,-1],[28.7,2],[43,5],[48,6],[55,-1],[60.3,-1],[61,7],[103,-1],[124,-1],[139,13],[165,16],[185.5,20],[193,-1]]
       : [[5,-1],[12,0],[43,5],[48,6],[54,-1],[63,7],[102,-1],[134,-1],[165,20],[173,-1]];
     for (const [time,line] of anchors)
       assert.equal(W.activeRow(sheet.rows,time),line, key+' at '+time);
@@ -195,16 +201,19 @@ test('Kamex loops verse one and the vocal sample; the guitar-only Metalized neve
   assert.equal(sheet.alignment.audioSha256,dataFor('your-reality-kamex').audioSha256);
   assert.deepEqual([12,19.4,63,67.7,103,116.1,157,164,196,217].map(t=>W.activeRow(sheet.rows,t)),[-1,0,-1,7,-1,11,-1,18,-1,-1]);
   const {api,requests}=create();
-  const config=api.track({path:'songs/Spyder1246 - Your Reality (Metalized).m4a'});
-  assert.equal(config.lyrics,undefined);assert.ok(!catalog.some(r=>r.recording.includes('Spyder1246')));
-  await api.activate(config);assert.equal(requests(),1);
-  assert.equal(dataFor(config.key).duration,173.54);
+  for (const [key,name] of recordings.filter(([k])=>guitarInstrumentals.has(k))) {
+    const before=requests(), recording='songs/'+name, config=api.track({path:recording});
+    assert.equal(config.lyrics,undefined);assert.ok(!catalog.some(r=>r.recording===recording));
+    await api.activate(config);assert.equal(requests()-before,1);
+    assert.equal(dataFor(key).pitch.source,'guitar');
+  }
+  assert.equal(dataFor('your-reality-metalized').duration,173.54);
   assert.equal(dataFor('your-reality-kamex').duration,218.43);
 });
 
 test('Your Reality: each timed pen stroke uses the exact sung token, including punctuation', async () => {
   const { api } = create();
-  for (const [key] of recordings.filter(([k]) => k.startsWith('your-reality') && k!=='your-reality-metalized')) {
+  for (const [key] of recordings.filter(([k]) => k.startsWith('your-reality') && !guitarInstrumentals.has(k))) {
     const vocal = api.vocalTimeline(lyricFor(key));
     const caleb = key === 'your-reality-caleb-hyles';
     const sample = key === 'your-reality-kamex';

@@ -13,6 +13,7 @@
     'caleb-hyles': ['print','#3b3938','#85482d','#ad9a7e','pencil'],
     'pop-punk': ['print','#2e2944','#983456','#a895ac','marker'],
     'cement-city': ['print','#393123','#933b27','#bc987a','marker'],
+    cg5: ['print','#342a39','#9a2945','#bc919f','marker'],
     kamex: ['letter','#243854','#59467d','#929db4','nib'],
     'ink-static': ['letter','#233f40','#146763','#81a19c','nib']
   };

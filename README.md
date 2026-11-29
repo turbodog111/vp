@@ -75,7 +75,7 @@ are fitted to the selected recording. Visuals use the native playback clock,
 bounded canvas drawing, the existing frame limiter, and reduced-motion settings.
 These are energy-driven scenes, not guessed lyric/chorus timelines.
 
-The eight Your Reality recordings use two sets drawn entirely in Canvas. In
+The ten Your Reality recordings use two sets drawn entirely in Canvas. In
 `your-reality-fx.js`, the lyric itself is a handwritten letter. The pen follows
 the exact letters and punctuation from each recording's word sheet, including
 pen-up trips to dots and crossbars. Rows wrap and the paper scrolls by media
@@ -83,7 +83,7 @@ time. The original uses fountain-pen script; Caleb uses pencil on notebook paper
 the pop-punk and Cement City covers use marker lettering. Typed lyrics remain
 available for reduced motion, forced colors, and local lyric drafts. Jillian
 Ashcraft, Caleb Hyles and The Juicebox feat. Vannamelon have a piano at the desk.
-Cement City feat. Kalcium, Kamex and Ink & Static 360 have a cassette deck whose
+Cement City feat. Kalcium, CG5 feat. Chloe DAGames, Kamex and Ink & Static 360 have a cassette deck whose
 reels and meter follow playback. Kamex's minor-key mix repeats verse one and
 samples its closing words rather than singing the rest of the original sheet.
 
@@ -92,6 +92,8 @@ sung pitches cross the treble staff at their measured onsets; the flying V comes
 her instrumental breaks. Spyder1246's blue double-cutaway guitar carries the
 melody throughout, with no invented vocals. That edit ends after the natural
 guitar decay, before the upload switches to separate end-card music.
+LennyChaRz's instrumental stages the move from acoustic to electric guitar,
+using notes measured from that recording, without displaying sung lyrics.
 
 The staff and piano use pitch events in the matching recording's motion JSON,
 not word lengths or generated contours. `scripts/build_reality_score.py` separates
@@ -104,12 +106,13 @@ Letterform attribution, license and upstream source are in `fonts/pen-OFL.txt`.
 
 `reality-set.js` builds wood grain, paper fibers, leaded glass, masonry and
 reflections from code. Fixed surfaces are cached at bounded resolution; movement,
-lighting and highlights use the media clock, not accumulated frames. The seven
+lighting and highlights use the media clock, not accumulated frames. The eight
 vocal arrangements have separate word timings in `songs/lyrics/aligned/`.
+Chloe's remix uses the actual sung lines; the chopped-vocal break stays uncaptioned.
 The pop-punk spoken intro remains uncaptioned, and Caleb's 3:00.655 music edit
 retains its original playlist identity and edited lyric clock.
 
-Seven **Your Reality** recordings open on their actual YouTube picture in Now
+Nine **Your Reality** recordings open on their actual YouTube picture in Now
 Playing when **FX for supported songs** is on. **Theatre / Video** remembers the
 choice for each rendition. Each standalone MP4 includes the original VP AAC
 packets. Inside VP the movie is muted: pausing, seeking, volume and EQ still
@@ -117,9 +120,10 @@ operate on the same local song. If a movie cannot load,
 its theatre takes over without changing the saved preference. Ink & Static 360
 is a local audio remix with no verified corresponding YouTube upload.
 
-The [seven 1080p MP4s](https://github.com/turbodog111/vp/releases/tag/your-reality-videos-v1)
+The [source MP4s](https://github.com/turbodog111/vp/releases/tag/your-reality-videos-v1)
 are release assets so the Pages build doesn't republish the movies. Upload IDs,
 music edits, dimensions and checksums are in [the film receipts](songs/videos/your-reality-sources.json).
+Eight are 1080p; LennyChaRz's source tops out at native 720p.
 To rebuild, download the video streams and their info JSONs to a temporary
 directory using the YouTube URLs in the import receipts; run
 `python3.12 scripts/prepare_reality_videos.py RAW OUTPUT`. The script checks

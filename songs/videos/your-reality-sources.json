@@ -42,6 +42,26 @@
       "sha256": "61af2b545c5a8fb3fc1ed2559a93a1fd1661a449bce5c802b3c6e7e755092f5c"
     },
     {
+      "recording": "songs/CG5 feat. Chloe DAGames - Your Reality (CG5 Remix).m4a",
+      "source": "https://www.youtube.com/watch?v=1ma2TuA5uhE",
+      "channel": "CG5",
+      "sourceTitle": "Doki Doki: Literature Club ▶ Your Reality (Remix) [ft. Chloe DAGames] | CG5",
+      "youtubeFormat": "299",
+      "sourceVideoSha256": "82f7025efcb9ba9e647bc780e3ec4299c6db1cc607add06c762f02999aa3aff4",
+      "recordingSha256": "debbc0203e5eb360733b23319fc35890361406543f4a18cabd6030b687def21b",
+      "aacPacketSha256": "8d96c538e0ed91c6f6f625892705d5a360b4d5b1ffeac33704597560e9cbacc2",
+      "startInUpload": 0,
+      "audioDuration": 202.501224,
+      "videoDuration": 202.533333,
+      "width": 1920,
+      "height": 1080,
+      "fps": "60",
+      "encoding": "H.264 stream copy",
+      "asset": "your-reality-cg5.mp4",
+      "bytes": 119804328,
+      "sha256": "5d8ebf8449e6306259945b527944e900480c347c3385068f536e8984407ae8a5"
+    },
+    {
       "recording": "songs/Kamex - Your Reality (Kamex Remix).m4a",
       "source": "https://www.youtube.com/watch?v=-_jRKsmrixc",
       "channel": "Kamex",
@@ -60,6 +80,26 @@
       "asset": "your-reality-kamex.mp4",
       "bytes": 31334828,
       "sha256": "a5709a3f4635c4a39571a0bb749e92cd7160e515123a1408d7334a861df6d454"
+    },
+    {
+      "recording": "songs/LennyChaRz - Your Reality (Guitar Cover).m4a",
+      "source": "https://www.youtube.com/watch?v=LVvUBcmJY1U",
+      "channel": "LennyChaRz",
+      "sourceTitle": "Doki Doki Literature Club!-Your Reality (Guitar Cover) | LennyChaRz",
+      "youtubeFormat": "136",
+      "sourceVideoSha256": "8252532a8e315f7fa253b96ed5dab7504a200dc4ec67ba6e9d94689f54f423df",
+      "recordingSha256": "7b9fee867dc215c4c8451f468e77d3129e34ba81a50971693b09e4b9056f9ff6",
+      "aacPacketSha256": "9b265210d60feb147876ecaac73e8d278a40464b8e57a00b7752ecf060b34450",
+      "startInUpload": 0,
+      "audioDuration": 182.230204,
+      "videoDuration": 182.233333,
+      "width": 1280,
+      "height": 720,
+      "fps": "30",
+      "encoding": "H.264 stream copy",
+      "asset": "your-reality-lennycharz.mp4",
+      "bytes": 38080881,
+      "sha256": "56bbaeec0396e0ef2eb4cc995b974dcbabe04e3a2378304f37d9eb89ae45bc98"
     },
     {
       "recording": "songs/FalKKonE feat. Rena - Your Reality (Intense Symphonic Metal Cover).m4a",

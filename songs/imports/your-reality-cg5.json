@@ -1,0 +1,19 @@
+{
+  "recording": "songs/CG5 feat. Chloe DAGames - Your Reality (CG5 Remix).m4a",
+  "artist": "CG5 feat. Chloe DAGames",
+  "title": "Your Reality (CG5 Remix)",
+  "composer": "Dan Salvato",
+  "source": "https://www.youtube.com/watch?v=1ma2TuA5uhE",
+  "sourceTitle": "Doki Doki: Literature Club ▶ Your Reality (Remix) [ft. Chloe DAGames] | CG5",
+  "sourceChannel": "CG5",
+  "rendition": "Electronic remix sung by Chloe DAGames. Visuals by Russell Sapphire.",
+  "encoding": "Native 44.1 kHz stereo AAC packets, remuxed without re-encoding; faststart.",
+  "duration": 202.501224,
+  "sourceDuration": 207.075556,
+  "trimStart": 0,
+  "trimEnd": 202.501224,
+  "edit": "Full intro, performance and reverb tail; omit the essentially silent, held-image tail (below -72 dB after 200.708 s).",
+  "sourceAudioSha256": "fd2884c9afb5c5516a05b5ea542d35b8880085db0194c4b35baf54fcf3fc6320",
+  "outputAudioSha256": "debbc0203e5eb360733b23319fc35890361406543f4a18cabd6030b687def21b",
+  "visualsBy": "Russell Sapphire"
+}

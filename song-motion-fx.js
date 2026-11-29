@@ -37,6 +37,16 @@ window.SongMotionFx = (() => {
       title: 'Your Reality (Cement City Remix)', data: './songs/motion/your-reality-cement-city.json',
       lyrics: './songs/lyrics/aligned/your-reality-cement-city.json', source: 'https://www.youtube.com/watch?v=26SrUUL70U4'
     }),
+    'songs/cg5 feat. chloe dagames - your reality (cg5 remix)': withSourceFilm({
+      key: 'your-reality-cg5', theme: 'your-reality', bpm: 105, beatOffset: .125,
+      title: 'Your Reality (CG5 Remix)', data: './songs/motion/your-reality-cg5.json',
+      lyrics: './songs/lyrics/aligned/your-reality-cg5.json', source: 'https://www.youtube.com/watch?v=1ma2TuA5uhE'
+    }),
+    'songs/lennycharz - your reality (guitar cover)': withSourceFilm({
+      key: 'your-reality-lennycharz', theme: 'your-reality-metal', bpm: 106, beatOffset: .115,
+      title: 'Your Reality (Guitar Cover)', data: './songs/motion/your-reality-lennycharz.json',
+      source: 'https://www.youtube.com/watch?v=LVvUBcmJY1U'
+    }),
     'songs/kamex - your reality (kamex remix)': withSourceFilm({
       key: 'your-reality-kamex', theme: 'your-reality', bpm: 105, beatOffset: .071,
       title: 'Your Reality (Kamex Remix)', data: './songs/motion/your-reality-kamex.json',

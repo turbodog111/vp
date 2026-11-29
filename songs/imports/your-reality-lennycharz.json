@@ -1,0 +1,18 @@
+{
+  "recording": "songs/LennyChaRz - Your Reality (Guitar Cover).m4a",
+  "artist": "LennyChaRz",
+  "title": "Your Reality (Guitar Cover)",
+  "composer": "Dan Salvato",
+  "source": "https://www.youtube.com/watch?v=LVvUBcmJY1U",
+  "sourceTitle": "Doki Doki Literature Club!-Your Reality (Guitar Cover) | LennyChaRz",
+  "sourceChannel": "LennyChaRz",
+  "rendition": "Instrumental acoustic, electric and bass guitar performance by LennyChaRz (LCRmusic_189); no sung lyrics.",
+  "encoding": "Native 44.1 kHz stereo AAC packets, remuxed without re-encoding; faststart.",
+  "duration": 182.230204,
+  "sourceDuration": 182.323084,
+  "trimStart": 0,
+  "trimEnd": 182.230204,
+  "edit": "Keep the filmed lead-in and natural ending. Remove only the quiet AAC padding past the final source frame.",
+  "sourceAudioSha256": "eb90a69bb3c02b805c416c60f37bd64eccba296dcbb8c82d51491dfc8f486845",
+  "outputAudioSha256": "7b9fee867dc215c4c8451f468e77d3129e34ba81a50971693b09e4b9056f9ff6"
+}

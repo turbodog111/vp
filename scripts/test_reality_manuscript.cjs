@@ -21,7 +21,7 @@ test('letter silhouettes encode spelling, case, punctuation, and real nib lifts'
 });
 
 test('each desk wraps the actual recording into the paper width without losing any words',()=>{
-  for(const suffix of ['','-caleb-hyles','-pop-punk','-kamex','-ink-static','-cement-city']){
+  for(const suffix of ['','-caleb-hyles','-pop-punk','-kamex','-ink-static','-cement-city','-cg5']){
     const key='your-reality'+suffix, sheet=vocal(key), face=hand.style(key)[0], p=hand.plan(sheet,face);
     assert.deepEqual(p.words.map(w=>w.form.text),sheet.lines.flatMap(l=>l.words.map(w=>w.text)));
     for(const [w,h] of [[1110,560],[345,451],[580,240]]){
@@ -56,9 +56,9 @@ test('staff spelling and chromatic keyboard use fixed pitches and absolute octav
   assert.equal(score.keys({},1).size,0);
 });
 
-test('all five note-displaying arrangements have independent, fingerprinted performance events',()=>{
+test('all note-displaying arrangements have independent, fingerprinted performance events',()=>{
   for(const [key,src] of [['your-reality','piano'],['your-reality-caleb-hyles','piano'],
-    ['your-reality-pop-punk','piano'],['your-reality-metal','vocals'],['your-reality-metalized','guitar']]){
+    ['your-reality-pop-punk','piano'],['your-reality-metal','vocals'],['your-reality-metalized','guitar'],['your-reality-lennycharz','guitar']]){
     const data=read('motion',key), p=data.pitch;
     assert.equal(p.source,src);assert.equal(p.audioSha256,data.audioSha256);
     assert.ok(p.notes.length>35);
