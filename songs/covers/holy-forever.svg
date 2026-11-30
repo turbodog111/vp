@@ -1,0 +1,13 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>Holy Forever</title>
+  <rect width='100' height='100' fill='#172f40'/>
+  <path d='M7 100V51Q7 21 50 2q43 19 43 49v49Z' fill='#335360' stroke='#558185' stroke-width='1.5'/>
+  <path d='M16 88V53q0-24 34-42 34 18 34 42v35Z' fill='#84b9ab' stroke='#172f40' stroke-width='3'/>
+  <path d='M17 86V54l24 4-9 28Zm66 0V54l-24 4 9 28Z' fill='#4f8188'/>
+  <path d='M50 13 38 41 25 32q9-12 25-19Zm0 0 12 28 13-9q-9-12-25-19Z' fill='#ddbe76'/>
+  <path d='M50 13v20M25 32l17 12m33-12L58 44M16 54l22 4m46-4-22 4M32 86l10-22m26 22L58 64M50 66v22' stroke='#2a5158' stroke-width='2' fill='none'/>
+  <circle cx='50' cy='51' r='19' fill='#f8dfa3' stroke='#34565b' stroke-width='2'/>
+  <path d='m35 46 9 5 6-12 6 12 9-5-4 13H39Z' fill='#a16642'/>
+  <path d='M40 62h20' stroke='#a16642' stroke-width='3' stroke-linecap='round'/>
+  <path d='M12 89h76v4H12Zm-5 6h86v3H7Z' fill='#63847d'/>
+</svg>

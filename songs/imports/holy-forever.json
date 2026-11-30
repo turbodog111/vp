@@ -1,0 +1,16 @@
+{
+  "recording": "songs/christian/Chris Tomlin - Holy Forever.m4a",
+  "title": "Holy Forever",
+  "artist": "Chris Tomlin",
+  "source": "https://www.youtube.com/watch?v=IkHgxKemCRk",
+  "sourceTitle": "Chris Tomlin - Holy Forever (Lyric Video)",
+  "sourceChannel": "Chris Tomlin",
+  "rendition": "Full recording from the official lyric-video upload for Always.",
+  "duration": 308.314558,
+  "encoding": "Original stereo AAC; all audio packets preserved without re-encoding, faststart",
+  "sourceAudioSha256": "d580f9072583d121769d270a8ae412e754db6cde10ea14d843404dd12557c68c",
+  "outputAudioSha256": "d62e3ec4b2559cd648b75e0bafca1b89cac97fd5c5365f9e744283bb54eedb8c",
+  "importDate": "2026-11-29",
+  "audioTag": "ddlc-and-holy-forever-audio-20261129",
+  "audioRevision": "5daccf8237494beff458218723ed8b3ede361ba7"
+}

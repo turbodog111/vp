@@ -1,0 +1,17 @@
+{
+  "recording": "songs/Nebula - Doki Doki Literature Club Main Theme (Trap Remix).m4a",
+  "title": "Doki Doki Literature Club Main Theme (Trap Remix)",
+  "artist": "Nebula",
+  "source": "https://www.youtube.com/watch?v=4TlRdHaUM9k",
+  "sourceTitle": "[Trap] Doki Doki Literature Club Main Theme [Nebula Remix]",
+  "sourceChannel": "RiSUKU",
+  "rendition": "Main theme trap remix. Credited as Nebula in the title; uploaded by RiSUKU and signed NebulaTrax in the description.",
+  "artistLink": "https://soundcloud.com/nebulatrax/doki-doki-literature-club-nebula-remix",
+  "duration": 107.067211,
+  "encoding": "Original stereo AAC; all audio packets preserved without re-encoding, faststart",
+  "sourceAudioSha256": "e365d2fb72b6e76fd5a201ed50353cbbc89603ba4487fff7091dec13f38b1461",
+  "outputAudioSha256": "91f2002ffdcbe6eaea1bad6faa77933bce2c0d2d407e2d989ab0f8ff61d21f16",
+  "importDate": "2026-11-29",
+  "audioTag": "ddlc-and-holy-forever-audio-20261129",
+  "audioRevision": "5daccf8237494beff458218723ed8b3ede361ba7"
+}

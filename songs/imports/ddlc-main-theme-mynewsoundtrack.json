@@ -1,0 +1,17 @@
+{
+  "recording": "songs/MyNewSoundtrack - Doki Doki Literature Club Main Theme (Your Reality) (8-bit Remix).m4a",
+  "title": "Doki Doki Literature Club Main Theme (Your Reality) (8-bit Remix)",
+  "artist": "MyNewSoundtrack",
+  "source": "https://www.youtube.com/watch?v=5hQxwGOlfUw",
+  "sourceTitle": "Doki Doki Literature Club - Main Theme (Your Reality) (8-bit Remix)",
+  "sourceChannel": "MyNewSoundtrack",
+  "rendition": "8-bit arrangement of the main theme; the uploader includes Your Reality in the title and credits ShinkoNet for the original MIDI.",
+  "midiCredit": "ShinkoNet",
+  "duration": 260.411791,
+  "encoding": "Original stereo AAC; all audio packets preserved without re-encoding, faststart",
+  "sourceAudioSha256": "c5b8e1577d561fbc3cee0b743021aad18e91f5993855db4f543f7a4d5dab0430",
+  "outputAudioSha256": "a0315e1f4c5bc4bb8dab66eccf5ca09db43fd055854cec8d1e4028a12af6d567",
+  "importDate": "2026-11-29",
+  "audioTag": "ddlc-and-holy-forever-audio-20261129",
+  "audioRevision": "5daccf8237494beff458218723ed8b3ede361ba7"
+}
