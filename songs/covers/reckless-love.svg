@@ -1,0 +1,12 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>Reckless Love</title>
+  <rect width='100' height='100' fill='#2d4050'/>
+  <circle cx='25' cy='23' r='10' fill='#ebe1b5'/>
+  <path d='m0 58 19-19 16 16 19-27 21 20 9-9 16 18v43H0Z' fill='#537474'/>
+  <path d='M0 69q21-19 46-7t54-12v50H0Z' fill='#39575a'/>
+  <path d='M0 82q26-19 55-8t45-3v29H0Z' fill='#223a40'/>
+  <path d='M10 99q26-16 39-15c8 1 14-2 23-7' stroke='#c8b681' stroke-width='2' stroke-dasharray='2 4' fill='none' stroke-linecap='round'/>
+  <path d='m67 83 7-43c3-15-16-18-17-5-.3 5 5 7 7 3' fill='none' stroke='#172b32' stroke-width='7' stroke-linecap='round'/>
+  <path d='m66 82 7-43c2-13-13-16-14-5-.4 4 3 5 5 3' fill='none' stroke='#e4ae72' stroke-width='3.8' stroke-linecap='round'/>
+  <path d='m69 56 4 1m-4 2 4 1' stroke='#7d563e' stroke-width='2'/>
+</svg>

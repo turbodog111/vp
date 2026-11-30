@@ -1,0 +1,16 @@
+{
+  "recording": "songs/christian/Brandon Lake - Graves Into Gardens.m4a",
+  "title": "Graves Into Gardens",
+  "artist": "Brandon Lake",
+  "source": "https://www.youtube.com/watch?v=EoLmcmZRyuw",
+  "sourceTitle": "Graves Into Gardens",
+  "sourceChannel": "Brandon Lake",
+  "rendition": "House of Miracles album recording, provided by Bethel Music",
+  "duration": 343.426667,
+  "encoding": "Original stereo AAC; full recording, copied without re-encoding, faststart",
+  "sourceAudioSha256": "7b408eea031b5471cbb5932e227982479c7d4808bc45eb8d38ddf28adb8d2acd",
+  "outputAudioSha256": "4b7ee6c19db9d28e7915adbfa28e368ddbbb8f4af2454d24b61243f183380178",
+  "importDate": "2026-11-29",
+  "audioTag": "christian-media-20261129",
+  "audioRevision": "fa254efbe43371a642b41ffae15ff96a7a708412"
+}

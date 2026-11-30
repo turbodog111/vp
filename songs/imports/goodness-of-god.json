@@ -1,0 +1,16 @@
+{
+  "recording": "songs/christian/Bethel Music feat. Jenn Johnson - Goodness of God (Live).m4a",
+  "title": "Goodness of God (Live)",
+  "artist": "Bethel Music feat. Jenn Johnson",
+  "source": "https://www.youtube.com/watch?v=n0FBb6hnwTo",
+  "sourceTitle": "Goodness Of God (LIVE) - Jenn Johnson | VICTORY",
+  "sourceChannel": "Bethel Music",
+  "rendition": "VICTORY performance led by Jenn Johnson at Bethel Church",
+  "duration": 303.182948,
+  "encoding": "Original stereo AAC; full recording, copied without re-encoding, faststart",
+  "sourceAudioSha256": "720064de4dc7f3ac947fa6d703e82403c7d1168d9c139d6047dc017204cd8c8d",
+  "outputAudioSha256": "d01b9ba2dde542c8a09d830acc8e8a63e348d1554b924909a16e00361ee24a13",
+  "importDate": "2026-11-29",
+  "audioTag": "christian-media-20261129",
+  "audioRevision": "fa254efbe43371a642b41ffae15ff96a7a708412"
+}

@@ -1,0 +1,11 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>damascus road</title>
+  <rect width='100' height='100' fill='#edd2a1'/>
+  <circle cx='70' cy='25' r='14' fill='#fff5d7'/>
+  <path d='m0 58 19-17 11 5 10-11 22 20 21-12 17 10v47H0Z' fill='#aa7565'/>
+  <path d='m0 65 17-6 25 5 27-9 31 7v38H0Z' fill='#925346'/>
+  <path d='m0 78 28-9 23 4 30-8 19 4v31H0Z' fill='#623e41'/>
+  <path d='M65 56c-16 9-35 6-37 15-2 7 42 3 43 13 1 6-10 11-19 16H23c20-11 38-12 36-17-2-6-40-1-40-12 0-10 30-12 46-15Z' fill='#e8b681'/>
+  <path d='m83 0-26 56-8 3L73 0Z' fill='#fff2c4' opacity='.7'/>
+  <g fill='none' stroke='#e0a575' stroke-linecap='round'><path d='m4 74 11-3m59 2 9-2m-4 19 11-3m-77 4 10-4'/></g>
+</svg>

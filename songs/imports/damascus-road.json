@@ -1,0 +1,16 @@
+{
+  "recording": "songs/christian/Josiah Queen - damascus road.m4a",
+  "title": "damascus road",
+  "artist": "Josiah Queen",
+  "source": "https://www.youtube.com/watch?v=DD5Jjx58Iqg",
+  "sourceTitle": "Josiah Queen - damascus road (Official Lyric Video)",
+  "sourceChannel": "Josiah Queen",
+  "rendition": "Official lyric-video recording",
+  "duration": 196.347937,
+  "encoding": "Original stereo AAC; full recording, copied without re-encoding, faststart",
+  "sourceAudioSha256": "049ff01d8463f12cebeb65ad2c3b9f9bcb4a3739a6c2bc8e6f096d5a0ea9c93f",
+  "outputAudioSha256": "c7af892fcfa2e56805cfdcc2b95b1b10b209bec08ae8b16977ff101e2d4b05f2",
+  "importDate": "2026-11-29",
+  "audioTag": "christian-media-20261129",
+  "audioRevision": "fa254efbe43371a642b41ffae15ff96a7a708412"
+}

@@ -1,0 +1,16 @@
+{
+  "recording": "songs/christian/Bethel Music feat. Paul McClure - Way Maker (Live).m4a",
+  "title": "Way Maker (Live)",
+  "artist": "Bethel Music feat. Paul McClure",
+  "source": "https://www.youtube.com/watch?v=cHoGEDQQ67o",
+  "sourceTitle": "Way Maker - Paul McClure | Moment",
+  "sourceChannel": "Bethel Music",
+  "rendition": "Full live Moment; Paul McClure leads and Jenn Johnson is second worship leader",
+  "duration": 902.884717,
+  "encoding": "Original stereo AAC; full recording, copied without re-encoding, faststart",
+  "sourceAudioSha256": "3a758474fd4adf600e4f88d4e44f7e79dd0882d4053f8fd13ba0b00d712fa06c",
+  "outputAudioSha256": "a304086ede3769d7baebbb48a0715fe291027b9fb0328e4e6ad192c87ea54118",
+  "importDate": "2026-11-29",
+  "audioTag": "christian-media-20261129",
+  "audioRevision": "fa254efbe43371a642b41ffae15ff96a7a708412"
+}

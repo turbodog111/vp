@@ -12,5 +12,18 @@
   "encoding": "AAC 192k target, 48kHz stereo, faststart",
   "sourceAudioSha256": "6db5bbb41bae40863e92b8cbc26a3d71f6c5d48a758b4e8b3c282c41f7586adc",
   "outputAudioSha256": "4a18c1622c9dc755d20539a7c740b41a3a3a68bee4d157b36f117054f057bfc2",
-  "importDate": "2026-11-26"
+  "importDate": "2026-11-26",
+  "video": {
+    "asset": "outsing-the-angels.mp4",
+    "release": "christian-media-20261129",
+    "url": "https://github.com/turbodog111/vp/releases/download/christian-media-20261129/outsing-the-angels.mp4",
+    "width": 1440,
+    "height": 1080,
+    "frameRate": "24000/1001",
+    "videoDuration": 253.127875,
+    "audioDuration": 253.132354,
+    "bytes": 106841339,
+    "sha256": "69f4e148a600de983fd6a0af34eb719eb1ca20dc312209ebe522fa76b4186176",
+    "encoding": "Original 4:3 H.264 picture, untrimmed, with the unmodified VP AAC soundtrack."
+  }
 }

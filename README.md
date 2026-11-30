@@ -8,7 +8,7 @@ Live at: https://turbodog111.github.io/vp/
 
 1. Drop secular `.m4a` files into `songs/` and Christian `.m4a` files into `songs/christian/`. MP3 originals can live in the `mp3-backup/` folders.
 2. For nicer display, name them `Artist - Title.m4a` (the dash is parsed for the now-playing label).
-3. Commit and push:
+3. Add the filename and byte size to the collection's `manifest.json` as a `file`, then commit and push:
    ```
    git add songs/
    git commit -m "add songs"
@@ -16,9 +16,20 @@ Live at: https://turbodog111.github.io/vp/
    ```
 4. Hit the ↻ button in the app (or refresh) to pick up new tracks.
 
+For a media pack, keep the full M4As in their ordinary `songs/` or
+`songs/christian/` paths on a tag in this same repository. In the corresponding
+main-branch `manifest.json`, set the row's `audioRevision` to the tag's full
+commit SHA, not a branch name. VP streams that exact file; playlists and EQ
+still use its normal song path. The [November worship recordings](https://github.com/turbodog111/vp/tree/christian-media-20261129/songs/christian)
+use this format so no existing audio or film needed to move off Pages.
+The same [media release](https://github.com/turbodog111/vp/releases/tag/christian-media-20261129)
+includes the official 4:3 video of **Outsing the Angels**. It appears in Now
+Playing with **FX for supported songs** enabled; the existing song supplies
+the audio whether the video is on or off.
+
 ## Features
 
-- Auto-discovers every `.m4a` or `.mp3` in `songs/` and `songs/christian/` via the GitHub contents API, preferring `.m4a` when both exist
+- Reads each collection's manifest (also via the GitHub API if the site copy is unavailable), preferring `.m4a` when both formats exist
 - Filter the library by All / Secular / Christian
 - Saved library filters choose which songs the Library shows (see below)
 - Ten themes (seven dark, three light), four typefaces plus the device's own, a compact song list and an optional background glow, under Settings → Appearance

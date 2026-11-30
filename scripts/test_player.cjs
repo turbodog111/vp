@@ -45,6 +45,51 @@ test('a revised audio file keeps its playlist identity but cannot reuse an older
   assert.equal(c.sameMediaUrl(old.url,edit.url),false);
   assert.equal(c.sameMediaUrl(edit.url,edit.url+'&_vp_retry=123'),true);
 });
+test('media-pack songs retain normal identity and resolve to this repo at a fixed revision', async () => {
+  const folder='songs/christian', collection={folder,id:'christian',label:'Christian'};
+  const catalog=JSON.parse(fs.readFileSync(path.join(ROOT,folder,'manifest.json')));
+  const receipts=['long-expected-joy','damascus-road','reckless-love','goodness-of-god','way-maker','raise-a-hallelujah','graves-into-gardens']
+    .map(key=>JSON.parse(fs.readFileSync(path.join(ROOT,'songs/imports',key+'.json'))));
+  const calls=[];
+  const c=context(['audioBaseName','audioFormatRank','preferredAudioFiles','prettyName','encodePath','mapCollectionItems','fetchCollectionGitHub','songRef'],{
+    AUDIO_EXTENSION_RE:/\.(mp3|m4a)$/i,AUDIO_FILE_RE:/\.(mp3|m4a)$/i,SONG_METADATA_OVERRIDES:{},
+    REPO_OWNER:'turbodog111',REPO_NAME:'vp',
+    fetch:async(url,opt)=>{calls.push([url,opt.headers.Accept]);return {ok:true,status:200,json:async()=>catalog}}
+  });
+  const songs=await c.fetchCollectionGitHub(collection);
+  assert.deepEqual(calls,[['https://api.github.com/repos/turbodog111/vp/contents/songs/christian/manifest.json?ref=main','application/vnd.github.raw+json']]);
+  for(const receipt of receipts){
+    const hits=songs.filter(s=>c.songRef(s)===receipt.recording);
+    assert.equal(hits.length,1);
+    assert.match(receipt.audioRevision,/^[0-9a-f]{40}$/);
+    assert.equal(hits[0].url,'https://raw.githubusercontent.com/turbodog111/vp/'+receipt.audioRevision+'/'+c.encodePath(receipt.recording));
+    assert.equal(hits[0].title,receipt.title);
+    assert.equal(hits[0].artist,receipt.artist);
+  }
+  const local=songs.find(s=>s.title==='Outsing the Angels');
+  assert.equal(songs.filter(s=>s.path===local.path).length,1);
+  assert.ok(local.url.startsWith('./songs/christian/'));
+  const tampered=c.mapCollectionItems(collection,[{name:'Test.m4a',type:'file',audioRevision:'https://elsewhere.test'}])[0];
+  assert.equal(tampered.url,'./songs/christian/Test.m4a');
+  assert.match(fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),/<audio\b[^>]*crossorigin="anonymous"/);
+  assert.match(extract(APP,'recreateAudioElementForNativePath'),/next\.crossOrigin = 'anonymous'/);
+});
+
+test('Outsing the Angels uses its own full-length official film, not a duplicate song', () => {
+  const receipt=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/imports/outsing-the-angels.json')));
+  const c=context(['hasTheatreAndVideo','songVisualMode','referenceVideoTrack','activeFxTheme'],{
+    window:{},tetoFxEnabled:true
+  });
+  vm.runInContext(APP.slice(APP.indexOf('const PDOOM_AUDIO_PATH'),APP.indexOf('const SUPPORTED_LYRIC_TRACKS')),c);
+  const song={path:receipt.recording};
+  assert.equal(c.referenceVideoTrack(song).url,receipt.video.url);
+  assert.equal(c.activeFxTheme(song),'reference-video');
+  c.tetoFxEnabled=false;
+  assert.equal(c.activeFxTheme(song),'off');
+  assert.equal(c.referenceVideoTrack({path:'songs/christian/Cory Asbury - Reckless Love.m4a'}),null);
+  assert.ok(Math.abs(receipt.video.videoDuration-receipt.duration)<1/24);
+});
+
 function element() {
   const classes = new Set();
   return { textContent: '', value: '', hidden: false, disabled: false, dataset: {}, children: [],

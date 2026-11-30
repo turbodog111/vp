@@ -36,6 +36,10 @@ const REFERENCE_VIDEO_TRACKS = {
   'songs/hiroki. feat. Kasane Teto & Hatsune Miku - My Way, So What!.m4a': {
     url: './songs/videos/hiroki.%20-%20My%20Way%2C%20So%20What!.mp4',
     title: 'My Way, So What!'
+  },
+  'songs/christian/Cory Asbury - Outsing the Angels.m4a': {
+    url: 'https://github.com/turbodog111/vp/releases/download/christian-media-20261129/outsing-the-angels.mp4',
+    title: 'Outsing the Angels'
   }
 };
 
@@ -3374,11 +3378,16 @@ function mapCollectionItems(collection, items) {
     const path = `${collection.folder}/${i.name}`;
     const p = prettyName(i.name);
     const metadata = SONG_METADATA_OVERRIDES[path] || p;
+    // An immutable media revision keeps large recordings off Pages without
+    // changing the path used for playlists, playback history or per-song EQ.
+    const url = /^[0-9a-f]{40}$/.test(i.audioRevision || '')
+      ? `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${i.audioRevision}/${encodePath(path)}`
+      : `./${encodePath(path)}${i.sha ? '?vp_edit=' + encodeURIComponent(i.sha) : ''}`;
     return {
       id: path,
       name: i.name,
       path,
-      url: `./${encodePath(path)}${i.sha ? '?vp_edit=' + encodeURIComponent(i.sha) : ''}`,
+      url,
       collection: collection.id,
       collectionLabel: collection.label,
       displayName: metadata.display || `${metadata.artist} — ${metadata.title}`,
@@ -3403,8 +3412,12 @@ async function fetchCollectionLocal(collection) {
 
 async function fetchCollectionGitHub(collection) {
   const apiPath = encodePath(collection.folder);
-  const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${apiPath}?ref=main`;
-  const res = await fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } });
+  // A directory listing alone cannot see recordings kept on a media tag.
+  const base = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${apiPath}`;
+  let res = await fetch(base + '/manifest.json?ref=main', { headers: { 'Accept': 'application/vnd.github.raw+json' } });
+  if (res.status === 404) {
+    res = await fetch(base + '?ref=main', { headers: { 'Accept': 'application/vnd.github+json' } });
+  }
   if (!res.ok) {
     const error = new Error(`HTTP ${res.status}`);
     error.status = res.status;
@@ -6116,6 +6129,7 @@ function recreateAudioElementForNativePath(options = {}) {
 
   const next = document.createElement('audio');
   next.id = 'audio';
+  next.crossOrigin = 'anonymous';
   next.preload = 'metadata';
   next.setAttribute('playsinline', '');
   next.playsInline = true;

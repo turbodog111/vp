@@ -1,0 +1,16 @@
+{
+  "recording": "songs/christian/Cory Asbury - Reckless Love.m4a",
+  "title": "Reckless Love",
+  "artist": "Cory Asbury",
+  "source": "https://www.youtube.com/watch?v=Sc6SSHuZvQE",
+  "sourceTitle": "Reckless Love (Official Lyric Video)",
+  "sourceChannel": "Bethel Music",
+  "rendition": "Reckless Love album recording, official lyric video from Bethel Music",
+  "duration": 332.83483,
+  "encoding": "Original stereo AAC; full recording, copied without re-encoding, faststart",
+  "sourceAudioSha256": "59e9f338617c0d655298212bf7f2769a413af08647497db1de0fe40c2f790707",
+  "outputAudioSha256": "c0866a578d7c19776a3911ca52a8baea8ec88a371751f89d865765747faefe28",
+  "importDate": "2026-11-29",
+  "audioTag": "christian-media-20261129",
+  "audioRevision": "fa254efbe43371a642b41ffae15ff96a7a708412"
+}

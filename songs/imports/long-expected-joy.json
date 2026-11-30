@@ -1,0 +1,16 @@
+{
+  "recording": "songs/christian/Phil Wickham - Long Expected (Joy).m4a",
+  "title": "Long Expected (Joy)",
+  "artist": "Phil Wickham",
+  "source": "https://www.youtube.com/watch?v=86v1bqNtSPA",
+  "sourceTitle": "Phil Wickham - Long Expected (Joy) [Official Lyric Video]",
+  "sourceChannel": "Phil Wickham",
+  "rendition": "Official lyric-video recording",
+  "duration": 200.759728,
+  "encoding": "Original stereo AAC; full recording, copied without re-encoding, faststart",
+  "sourceAudioSha256": "3e71c8fd63436e46d03068d15facf2d2ad4f9b5787608cdd817655a21fd103fc",
+  "outputAudioSha256": "55302059a0df01efc3d1f3b3ddc5a33a2a8cd8db9994b2ada624985affa999e5",
+  "importDate": "2026-11-29",
+  "audioTag": "christian-media-20261129",
+  "audioRevision": "fa254efbe43371a642b41ffae15ff96a7a708412"
+}

@@ -1,0 +1,11 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>Goodness of God</title>
+  <rect width='100' height='100' fill='#e9b79a'/>
+  <circle cx='28' cy='41' r='16' fill='#fff0b8'/>
+  <path d='M0 46q14-9 28-3t28-2q17-11 44 1v15H0Z' fill='#bb8f83'/>
+  <path d='M0 49q25-9 49 2t51-7v56H0Z' fill='#75978f'/>
+  <path d='M0 57q28-5 44 1t56-8v50H0Z' fill='#426c6c'/>
+  <path d='M58 53q-33 6-16 12c16 6 15 8-1 14C24 85 25 92 44 100h36C47 87 44 85 57 79c11-5 10-10-2-13-23-6-14-7 3-13Z' fill='#b5d4c3'/>
+  <path d='M55 54q-21 5-16 8m12 6q9 4-1 8M38 85q-7 5 8 11' fill='none' stroke='#fff0c5' stroke-width='1.5' stroke-linecap='round'/>
+  <path d='M0 80q14-8 24-7M79 78l21-8M0 90l13-7' fill='none' stroke='#90b29c' stroke-width='1.2'/>
+</svg>

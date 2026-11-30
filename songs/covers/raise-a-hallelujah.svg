@@ -1,0 +1,9 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>Raise a Hallelujah</title>
+  <rect width='100' height='100' fill='#522d55'/>
+  <path d='M0 86Q25 73 50 79t50-9v30H0Z' fill='#7e405e'/>
+  <g stroke='#f9ce7f' fill='none' stroke-linecap='round'><path d='m50 8 0 10M28 13l6 11m34-11-6 11M13 29l11 6m63-6-11 6' stroke-width='2.2'/><path d='M38 34q12-12 24 0m-18 4q6-6 12 0' stroke-width='2.6'/></g>
+  <path d='M14 100V79L7 57q-.7-4 2-5 2-1 4 3l9 16-5-25q-.2-3 2-4 2 0 3 3l7 23-2-27q0-3 2.5-3 2 0 2.5 3l3 27 2-22q.5-3 3-2l2 2-1 30 5-9q2-4 5-2t1 5L39 87l-2 13Z' fill='#f6b985'/>
+  <path d='m62 100 1-15-10-16q-2-4 1-5 2-1 5 2l6 6 0-26q0-3 2-3 3 0 3 3l2 18 4-25q1-3 3-2 2 1 1 4l-2 24 6-22q1-3 3-2t1 4l-4 23 7-14q1-3 4-2 2 1 1 4l-9 25-1 19Z' fill='#e88384'/>
+  <path d='m17 91 19-3-1 12H17Zm48-2 17 3v8H64Z' fill='#43324c'/>
+</svg>
