@@ -5885,6 +5885,7 @@ function updateMediaSession(song) {
 }
 
 function togglePlay() {
+  if (globalThis.__vpResumeInterruptedClick?.()) return;
   if (playbackWantsToPlay) {
     pausePlayback();
     showToast('⏸', 'Paused');
@@ -6106,7 +6107,7 @@ function connectAudioGraph() {
  * Swap in a fresh element so spatial tracks can play pure stereo (no Web Audio graph).
  */
 function recreateAudioElementForNativePath(options = {}) {
-  if (!audioSource && !analyser) return false;
+  if (!options.force && !audioSource && !analyser) return false;
   const preserveSource = options.preserveSource !== false;
   const old = audio;
   const src = old?.currentSrc || old?.src || '';
