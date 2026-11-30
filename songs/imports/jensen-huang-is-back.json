@@ -1,0 +1,16 @@
+{
+  "recording": "songs/Rudy Chery (upload) - Jensen Huang Is Back And More Powerful Than Ever.m4a",
+  "title": "Jensen Huang Is Back And More Powerful Than Ever",
+  "artist": "Rudy Chery (upload)",
+  "source": "https://www.youtube.com/watch?v=450oH6d-hWA",
+  "sourceTitle": "Jensen Huang Is Back And More Powerful Than Ever",
+  "sourceChannel": "Rudy Chery",
+  "rendition": "Full audio from the linked Rudy Chery upload. The source does not give a separate artist or vocalist credit.",
+  "duration": 85.751293,
+  "encoding": "Original stereo AAC; all audio packets preserved without re-encoding, faststart",
+  "sourceAudioSha256": "a1bafc03c5577e925ae7351487a963cd8ee7fea5d3cbf5d7e618d981ef7e6821",
+  "outputAudioSha256": "fc3e311b94e1f033f912f1c80d428f818a75f54f1a60f7244f096067aa48a899",
+  "importDate": "2026-11-29",
+  "audioTag": "wallstreet-and-jensen-audio-20261129",
+  "audioRevision": "4ffb6f28410fc9e165a877d252557026e5bf2fe1"
+}

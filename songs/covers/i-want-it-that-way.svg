@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>I Want It That Way (Wallstreet Boys parody)</title>
+  <defs>
+    <pattern id='ticker' x='0' y='0' width='11' height='11' patternUnits='userSpaceOnUse'><path d='M11 0H0v11' fill='none' stroke='#284747' stroke-width='1'/></pattern>
+    <pattern id='mic' width='4' height='4' patternUnits='userSpaceOnUse'><rect width='4' height='4' fill='#fad6a1'/><path d='M0 0l4 4m0-4L0 4' stroke='#85625c' stroke-width='1'/></pattern>
+  </defs>
+  <rect width='100' height='100' fill='#132b30'/>
+  <rect width='100' height='100' fill='url(#ticker)'/>
+  <path d='M-4 66 16 54 27 59 44 39 54 45 78 20l-10-1 23-6-5 23-3-11-28 30-10-6-17 20-11-6L-3 76Z' fill='#84efb3'/>
+  <path d='M0 94 91 73l9 27H0Z' fill='#21383e'/>
+  <g transform='rotate(32 48 52)' stroke='#172a32' stroke-width='2.6' stroke-linejoin='round'>
+    <path d='M42 57h13l-2 32-8 1Z' fill='#cb7564'/>
+    <path d='M45 84h8l-1 6h-6Z' fill='#f3d6b3'/>
+    <rect x='35' y='22' width='28' height='37' rx='14' fill='url(#mic)'/>
+    <path d='M35 45q14 4 28 0v5q-14 4-28 0Z' fill='#df9c81'/>
+  </g>
+  <path d='M6 13h15m-15 4h8m67 66h13m-8 4h8' stroke='#e0b38a' stroke-width='2'/>
+</svg>
