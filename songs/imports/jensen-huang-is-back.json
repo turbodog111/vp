@@ -12,5 +12,18 @@
   "outputAudioSha256": "fc3e311b94e1f033f912f1c80d428f818a75f54f1a60f7244f096067aa48a899",
   "importDate": "2026-11-29",
   "audioTag": "wallstreet-and-jensen-audio-20261129",
-  "audioRevision": "4ffb6f28410fc9e165a877d252557026e5bf2fe1"
+  "audioRevision": "4ffb6f28410fc9e165a877d252557026e5bf2fe1",
+  "video": {
+    "asset": "jensen-huang-is-back.mp4",
+    "release": "wallstreet-and-jensen-films-v1",
+    "url": "https://github.com/turbodog111/vp/releases/download/wallstreet-and-jensen-films-v1/jensen-huang-is-back.mp4",
+    "width": 960,
+    "height": 720,
+    "frameRate": "30/1",
+    "videoDuration": 85.633333,
+    "audioDuration": 85.751293,
+    "bytes": 13525303,
+    "sha256": "6a7bb215dc53efb14e323e1fc5c3cdbe99a1ab622dd4e55ca801d9a5fa913240",
+    "encoding": "Original untrimmed H.264 picture, stream-copied with the unmodified VP AAC soundtrack; faststart."
+  }
 }

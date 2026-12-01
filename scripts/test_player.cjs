@@ -78,7 +78,7 @@ test('media-pack songs retain normal identity and resolve to this repo at a fixe
 test('Outsing the Angels uses its own full-length official film, not a duplicate song', () => {
   const receipt=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/imports/outsing-the-angels.json')));
   const c=context(['hasTheatreAndVideo','songVisualMode','referenceVideoTrack','activeFxTheme'],{
-    window:{},tetoFxEnabled:true
+    window:{},tetoFxEnabled:true,unavailableFilmPath:null
   });
   vm.runInContext(APP.slice(APP.indexOf('const PDOOM_AUDIO_PATH'),APP.indexOf('const SUPPORTED_LYRIC_TRACKS')),c);
   const song={path:receipt.recording};
@@ -88,6 +88,30 @@ test('Outsing the Angels uses its own full-length official film, not a duplicate
   assert.equal(c.activeFxTheme(song),'off');
   assert.equal(c.referenceVideoTrack({path:'songs/christian/Cory Asbury - Reckless Love.m4a'}),null);
   assert.ok(Math.abs(receipt.video.videoDuration-receipt.duration)<1/24);
+});
+
+test('both November parody clips use their original films without new playlist entries', () => {
+  const library=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/manifest.json')));
+  const c=context(['hasTheatreAndVideo','songVisualMode','referenceVideoTrack','activeFxTheme'], {
+    window:{}, unavailableFilmPath:null, tetoFxEnabled:true
+  });
+  vm.runInContext(APP.slice(APP.indexOf('const PDOOM_AUDIO_PATH'),APP.indexOf('const SUPPORTED_LYRIC_TRACKS')),c);
+  for (const [key, id, width, height] of [['wallstreet-boys-i-want-it-that-way','e8-uBi4XWUw',1920,1080],
+    ['jensen-huang-is-back','450oH6d-hWA',960,720]]) {
+    const receipt=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/imports',key+'.json')));
+    const song={path:receipt.recording}, film=receipt.video;
+    const rows=library.filter(row=>'songs/'+row.name===song.path);
+    assert.equal(rows.length,1); assert.equal(rows[0].audioRevision,receipt.audioRevision);
+    assert.equal(receipt.source,'https://www.youtube.com/watch?v='+id);
+    assert.equal(film.url,'https://github.com/turbodog111/vp/releases/download/'+film.release+'/'+film.asset);
+    assert.equal(c.referenceVideoTrack(song).url,film.url); assert.equal(c.activeFxTheme(song),'reference-video');
+    assert.equal(film.width,width); assert.equal(film.height,height); assert.match(film.sha256,/^[0-9a-f]{64}$/);
+    assert.equal(film.audioDuration,receipt.duration);
+    assert.ok(Math.abs(film.videoDuration-film.audioDuration)<.15);
+    c.tetoFxEnabled=false; assert.equal(c.activeFxTheme(song),'off'); c.tetoFxEnabled=true;
+    c.unavailableFilmPath=song.path; assert.equal(c.referenceVideoTrack(song),null);
+    c.unavailableFilmPath=null;
+  }
 });
 
 function element() {
@@ -139,6 +163,31 @@ test('F1: repeated layout invalidations coalesce and resize visible buffers', ()
   assert.equal(scheduled,1); callback();
   for(let i=0;i<100;i++) c.scheduleNowLayoutSync();
   assert.equal(scheduled,2); callback(); assert.equal(c.nowLayoutRaf,0);
+});
+test('only the default stage limits its backing pixels; theatre canvases keep their native budget', () => {
+  let generic=true;
+  const canvas={width:0,height:0}, view={getBoundingClientRect:()=>({width:3840,height:2160})};
+  const c=context(['resizeFxCanvas'],{$:id=>id==='teto-fx'?canvas:view,fxSizeKey:'',prismLayout:{},
+    adaptiveCanvasDpr:()=>1,document:{body:{classList:{contains:name=>generic && name==='teto11-fx-active'}}}});
+  c.resizeFxCanvas(true);
+  assert.ok(canvas.width*canvas.height<=480000 && canvas.width<=1280); assert.equal(c.prismLayout,null);
+  c.prismLayout={still:true};c.resizeFxCanvas();assert.ok(c.prismLayout.still,'unchanged layout retains reduced-motion pixels');
+  generic=false;c.resizeFxCanvas();assert.deepEqual([canvas.width,canvas.height],[3840,2160]);
+});
+test('the fallback measures the anchor only on layout/song changes and keeps one still in reduced motion', () => {
+  let reads=0,paints=0,clears=0,rings=0,reduced=true;
+  const c=context(['drawPrismFx'],{prismLayout:null,getHeroFxAnchor:()=>{reads++;return {cx:20,cy:30,radius:12}},
+    prefersReducedMotion:()=>reduced,effectProfileForSong:()=>null,effectSectionAt:()=>null,beatPulseForProfile:()=>0,
+    currentCalibratedTime:()=>42,window:{VpPrismStage:{draw:()=>paints++}},waveBars:[],
+    tetoRiseEnergy:0,audio:{paused:false},fxRingPulses:[],PRISM_RING_COLORS:[],drawOutboundPulseRings:()=>rings++});
+  const canvas={width:500,height:280}, ctx={clearRect:()=>clears++};
+  const draw=id=>c.drawPrismFx(ctx,canvas,{},id);
+  draw('a');draw('a');draw('a');
+  assert.deepEqual([reads,paints,clears,rings],[1,1,1,0]);
+  reduced=false;draw('a');draw('a');
+  assert.deepEqual([reads,paints,clears,rings],[1,3,3,2]);
+  c.audio.paused=true;draw('b');assert.deepEqual([reads,paints,clears,rings],[2,4,4,2]);
+  reduced=true;c.prismLayout=null;draw('b');draw('b');assert.deepEqual([reads,paints,clears,rings],[3,5,5,2]);
 });
 test('F2: same-theme song switches still activate the next theater', () => {
   let activations=0;

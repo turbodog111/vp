@@ -40,6 +40,14 @@ const REFERENCE_VIDEO_TRACKS = {
   'songs/christian/Cory Asbury - Outsing the Angels.m4a': {
     url: 'https://github.com/turbodog111/vp/releases/download/christian-media-20261129/outsing-the-angels.mp4',
     title: 'Outsing the Angels'
+  },
+  'songs/Wallstreet Boys (joshhongmakes) - I Want It That Way (Parody).m4a': {
+    url: 'https://github.com/turbodog111/vp/releases/download/wallstreet-and-jensen-films-v1/wallstreet-boys-i-want-it-that-way.mp4',
+    title: 'I Want It That Way (Parody)'
+  },
+  'songs/Rudy Chery (upload) - Jensen Huang Is Back And More Powerful Than Ever.m4a': {
+    url: 'https://github.com/turbodog111/vp/releases/download/wallstreet-and-jensen-films-v1/jensen-huang-is-back.mp4',
+    title: 'Jensen Huang Is Back And More Powerful Than Ever'
   }
 };
 
@@ -287,6 +295,9 @@ let waveFrame = 0;
 let waveSizeKey = '';
 let nowLayoutRaf = 0;
 let fxSizeKey = '';
+let prismLayout = null;
+let wavePlan = null;
+let waveInk = null;
 let waveBars = [];
 let wavePitchFocus = 0.5;
 let smoothedLevel = 0;
@@ -347,7 +358,6 @@ let renderedFxLevel = -1;
 const FX_LEVEL_PROPERTIES = Object.freeze({
   teto: '--teto-level',
   disco: '--disco-level',
-  teto11: '--teto11-level',
   ddlc: '--ddlc-level',
   omb: '--omb-level',
   'hero-story': '--hero-story-level',
@@ -548,42 +558,7 @@ const DISCO_SPARKLES = Array.from({ length: 32 }, (_, i) => ({
   size: 1.6 + seededUnit((i + 1) * 5.73) * 4.8,
   threshold: 0.08 + seededUnit((i + 1) * 19.43) * 0.5,
 }));
-const TETO11_SPARKS = Array.from({ length: 58 }, (_, i) => ({
-  x: 0.035 + seededUnit((i + 1) * 17.217) * 0.93,
-  y: 0.05 + seededUnit((i + 1) * 29.913) * 0.86,
-  phase: seededUnit((i + 1) * 83.11) * Math.PI * 2,
-  size: 1.2 + seededUnit((i + 1) * 7.37) * 3.8,
-  warm: seededUnit((i + 1) * 43.91),
-  threshold: 0.04 + seededUnit((i + 1) * 31.13) * 0.44,
-}));
-const TETO11_HEARTS = Array.from({ length: 10 }, (_, i) => {
-  const a = seededUnit((i + 1) * 37.31);
-  const b = seededUnit((i + 1) * 53.17);
-  const zones = [
-    {x: 0.08 + a * 0.18, y: 0.12 + b * 0.22},
-    {x: 0.68 + a * 0.22, y: 0.13 + b * 0.2},
-    {x: 0.06 + a * 0.2, y: 0.58 + b * 0.28},
-    {x: 0.72 + a * 0.2, y: 0.56 + b * 0.28},
-    {x: 0.34 + a * 0.28, y: 0.72 + b * 0.13},
-    {x: 0.3 + a * 0.36, y: 0.07 + b * 0.12},
-  ];
-  return {
-    ...zones[i % zones.length],
-    phase: a * Math.PI * 2,
-    size: 4.4 + (i % 5) * 0.85 + b * 1.1,
-    threshold: 0.12 + (i % 6) * 0.075,
-  };
-});
-const TETO11_BEAMS = Array.from({ length: 8 }, (_, i) => ({
-  phase: seededUnit((i + 1) * 21.49) * Math.PI * 2,
-  speed: 0.12 + seededUnit((i + 1) * 36.7) * 0.12,
-  width: 0.065 + seededUnit((i + 1) * 18.23) * 0.055,
-  colorIndex: i % 7,
-  origin: i % 4,
-}));
-const TETO11_ROBOTS = [
-  {x: 0.8, y: 0.22, size: 46, phase: 0.2},
-];
+const PRISM_RING_COLORS = [[255, 148, 125], [115, 238, 212], [193, 169, 255]];
 let fxRingPulses = [];
 let lastFxRingBeatKey = '';
 let lastFxRingFallbackAt = 0;
@@ -2507,7 +2482,7 @@ function beatPulseForProfile(profile, time) {
   return Math.pow(1 - phase, 4.2);
 }
 
-// A failed film temporarily uses its theatre without overwriting the saved choice.
+// A failed film falls back without changing the user's saved visual mode.
 let songVisualModes = loadSongVisualModes();
 let unavailableFilmPath = null;
 
@@ -2563,6 +2538,7 @@ function syncVisualModeSwitch() {
 }
 
 function referenceVideoTrack(song = currentSong()) {
+  if (song && song.path === unavailableFilmPath) return null;
   const motion = window.SongMotionFx?.track(song);
   const track = motion?.sourceFilm || REFERENCE_VIDEO_TRACKS[song?.path] || null;
   if (track && songVisualMode(song, motion) === 'theatre') return null;
@@ -2577,6 +2553,7 @@ function syncReferenceVideo(forceSeek = false) {
   const shouldShow = shouldLoad && !document.hidden && isNowViewActive() && audioElementMatchesCurrentSong(audio);
   // Don't fetch large films just because a playlist advanced in the background.
   if (!shouldLoad || (!shouldShow && referenceVideo.dataset.songPath !== song?.path)) {
+    if (!referenceVideoSource && !referenceVideoFailed) return;
     referenceVideo.pause();
     if (referenceVideoSource) {
       referenceVideoSource = null;
@@ -2683,15 +2660,12 @@ function onReferenceVideoError(sourceFailed = false) {
   referenceVideoFailed = true;
   referenceVideo.pause();
   document.body.classList.remove('reference-video-active');
-  if (hasTheatreAndVideo(song)) {
-    unavailableFilmPath = song.path;
-    renderedFxTheme = null;
-    updateFxState();
-    if (audio.paused && isNowViewActive()) drawWaveform(true);
-    showToast('!', 'Video unavailable; showing the theatre. Choose Video to retry.');
-    return;
-  }
-  showToast('!', 'Video unavailable; audio still works');
+  const hasTheatre = hasTheatreAndVideo(song);
+  unavailableFilmPath = song.path;
+  updateFxState();
+  if (audio.paused && isNowViewActive()) drawWaveform(true);
+  showToast('!', hasTheatre ? 'Video unavailable; showing the theatre. Choose Video to retry.'
+    : 'Video unavailable. Audio continues with standard FX. Toggle FX to retry.');
 }
 referenceVideo?.addEventListener('error', () => onReferenceVideoError());
 referenceVideo?.addEventListener('click', () => togglePlay());
@@ -2760,6 +2734,7 @@ function isDdlcFxActive(song = currentSong()) {
 }
 
 function setTetoFxEnabled(enabled) {
+  if (enabled && !tetoFxEnabled) unavailableFilmPath = null;
   tetoFxEnabled = !!enabled;
   writeSetting('vp_teto_fx_enabled', tetoFxEnabled ? 'true' : 'false');
   const checkbox = $('teto-fx-enabled');
@@ -2934,20 +2909,20 @@ function setSongMotionFxActive(theme) {
   if (config) scheduleNowLayoutSync();
 }
 
-function updateFxState(levelOverride = tetoGlowLevel) {
-  const theme = activeFxTheme();
+function updateFxState(levelOverride = tetoGlowLevel, theme = activeFxTheme()) {
   const songId = songClockId();
   const active = theme !== 'off';
   const level = active && !audio.paused ? levelOverride : 0;
-  const levelValue = Math.round(level * 100) / 100;
+  const levelValue = theme === 'teto11' ? 0 : Math.round(level * 100) / 100;
   const levelProperty = FX_LEVEL_PROPERTIES[theme];
   if (levelValue !== renderedFxLevel || theme !== renderedFxTheme) {
     document.body.style.setProperty('--fx-level', levelValue.toFixed(2));
     if (levelProperty) document.body.style.setProperty(levelProperty, levelValue.toFixed(2));
     renderedFxLevel = levelValue;
   }
-  syncReferenceVideo();
+  if (theme === 'reference-video' || renderedFxTheme === 'reference-video' || theme !== renderedFxTheme || songId !== renderedFxSongId) syncReferenceVideo();
   if (theme === renderedFxTheme && songId === renderedFxSongId) return;
+  const prismChanged = theme === 'teto11' || renderedFxTheme === 'teto11';
   renderedFxTheme = theme;
   renderedFxSongId = songId;
   setSongMotionFxActive(theme);
@@ -2955,6 +2930,7 @@ function updateFxState(levelOverride = tetoGlowLevel) {
   document.body.classList.toggle('disco-fx-active', theme === 'disco');
   document.body.classList.toggle('teto-fx-active', theme === 'teto');
   document.body.classList.toggle('teto11-fx-active', theme === 'teto11');
+  if (prismChanged) scheduleNowLayoutSync();
   document.body.classList.toggle('ddlc-fx-active', theme === 'ddlc');
   document.body.classList.toggle('omb-fx-active', theme === 'omb');
   document.body.classList.toggle('hero-story-fx-active', theme === 'hero-story');
@@ -6269,7 +6245,8 @@ function scheduleNowLayoutSync() {
       fxSizeKey = '';
       resizeWaveform(true);
       resizeFxCanvas(true);
-      if ((document.body.classList.contains('song-motion-fx-active')
+      if ((document.body.classList.contains('teto11-fx-active')
+        || document.body.classList.contains('song-motion-fx-active')
         || document.body.classList.contains('story-theater-active')
         || document.body.classList.contains('encore-theater-active')) && audio.paused) drawWaveform(true);
       if (document.body.classList.contains('ddf-theater-active')) {
@@ -6288,12 +6265,14 @@ function resizeFxCanvas(force = false) {
   if (!canvas || !view) return;
   const rect = view.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return;
-  const dpr = adaptiveCanvasDpr(rect);
-  const minimum = document.body.classList.contains('song-motion-fx-active') ? 2 : 320;
+  const generic = document.body.classList.contains('teto11-fx-active');
+  const dpr = generic ? Math.min(adaptiveCanvasDpr(rect), 1280 / rect.width, Math.sqrt(480000 / (rect.width * rect.height))) : adaptiveCanvasDpr(rect);
+  const minimum = generic || document.body.classList.contains('song-motion-fx-active') ? 2 : 320;
   const w = Math.max(minimum, Math.floor(rect.width * dpr));
   const h = Math.max(minimum, Math.floor(rect.height * dpr));
   const key = `${w}x${h}`;
   if (!force && key === fxSizeKey) return;
+  prismLayout = null;
   fxSizeKey = key;
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w;
@@ -6488,8 +6467,8 @@ function resetWaveEnvelope() {
   updateFxState();
 }
 
-function smoothTetoFxLevels(level) {
-  const audible = !!(isAnyFxActive() && audio.src && !audio.paused);
+function smoothTetoFxLevels(level, theme) {
+  const audible = !!(theme !== 'off' && audio.src && !audio.paused);
   if (!audible) {
     tetoFxLevel = 0;
     tetoGlowLevel = 0;
@@ -6525,16 +6504,6 @@ function rgbaColor(color, alpha) {
   return `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
 }
 
-function roundedRectPath(ctx, x, y, w, h, r) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius);
-  ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius);
-  ctx.closePath();
-}
 
 function drawPixelHeart(ctx, x, y, size, color, alpha, angle = 0) {
   if (alpha <= 0) return;
@@ -6560,64 +6529,7 @@ function drawPixelHeart(ctx, x, y, size, color, alpha, angle = 0) {
   ctx.restore();
 }
 
-function drawLedSpark(ctx, x, y, size, color, alpha, twinkle = 1) {
-  if (alpha <= 0) return;
-  ctx.save();
-  ctx.globalAlpha *= alpha;
-  ctx.strokeStyle = color;
-  ctx.fillStyle = 'rgba(255, 248, 230, 0.82)';
-  ctx.shadowColor = color;
-  ctx.shadowBlur = size * 1.25;
-  ctx.lineWidth = Math.max(1, size * 0.18);
-  ctx.lineCap = 'round';
-  const arm = size * (0.62 + twinkle * 0.28);
-  ctx.beginPath();
-  ctx.moveTo(x - arm, y);
-  ctx.lineTo(x + arm, y);
-  ctx.moveTo(x, y - arm);
-  ctx.lineTo(x, y + arm);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(x, y, Math.max(1, size * 0.14), 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawRobotHeartGlyph(ctx, x, y, size, alpha, color, pulse) {
-  if (alpha <= 0) return;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.globalAlpha *= alpha;
-  ctx.shadowColor = color;
-  ctx.shadowBlur = size * (0.12 + pulse * 0.16);
-  ctx.lineWidth = Math.max(1, size * 0.045);
-  roundedRectPath(ctx, -size * 0.48, -size * 0.36, size * 0.96, size * 0.72, size * 0.13);
-  ctx.fillStyle = 'rgba(34, 18, 20, 0.32)';
-  ctx.strokeStyle = color;
-  ctx.fill();
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255, 237, 222, 0.58)';
-  ctx.beginPath();
-  ctx.moveTo(0, -size * 0.36);
-  ctx.lineTo(0, -size * 0.54);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, -size * 0.59, size * 0.055, 0, Math.PI * 2);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255, 242, 232, 0.86)';
-  roundedRectPath(ctx, -size * 0.27, -size * 0.11, size * 0.17, size * 0.1, size * 0.05);
-  ctx.fill();
-  roundedRectPath(ctx, size * 0.1, -size * 0.11, size * 0.17, size * 0.1, size * 0.05);
-  ctx.fill();
-  drawPixelHeart(ctx, 0, size * 0.18, size * (0.2 + pulse * 0.06), color, 0.72);
-  ctx.restore();
-}
-
-/**
- * Map a laid-out DOM element into canvas pixel space.
- * Rings must start at the visual edge of the play button / Audio Compass, not the canvas midpoint.
- */
+/** Map a DOM control to the canvas backing coordinates. */
 function fxAnchorFromDom(canvas, el, { outerPadCss = 0 } = {}) {
   if (!canvas || !el) return null;
   const fxRect = canvas.getBoundingClientRect();
@@ -6905,254 +6817,30 @@ function drawDiscoFx(ctx, w, h, cx, cy, levels, profile, fxTime, section, sectio
   ctx.restore();
 }
 
-function drawGenericKineticBackdrop(ctx, w, h, levels, t, palette, beatPulse, chorusBoost) {
-  const energy = clamp(0, 1, 0.18 + levels.glow * 0.62 + beatPulse * 0.34);
-  const bandEnergy = (start, end) => {
-    if (!waveBars.length) return energy * 0.3;
-    const first = Math.floor(waveBars.length * start);
-    const last = Math.max(first + 1, Math.floor(waveBars.length * end));
-    let sum = 0;
-    for (let index = first; index < last; index++) sum += waveBars[index] || 0;
-    return clamp(0, 1, (sum / Math.max(1, last - first)) * WAVE_GAIN * 6.5);
-  };
-  const bands = [bandEnergy(0, 0.2), bandEnergy(0.2, 0.58), bandEnergy(0.58, 1)];
-  const laneColors = [palette[0], palette[2], palette[4]];
-
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-
-  // Broad translucent shutters give the generic stage a physical sense of depth.
-  for (let pane = 0; pane < 4; pane++) {
-    const travel = ((t * (0.018 + pane * 0.003) + pane * 0.31) % 1.35) - 0.18;
-    const x = travel * w;
-    const width = w * (0.09 + pane * 0.016);
-    const lean = w * (0.045 + bands[pane % 3] * 0.06);
-    const color = palette[(pane * 2 + 1) % palette.length];
-    ctx.fillStyle = rgbaColor(color, 0.018 + energy * 0.026 + chorusBoost * 0.018);
-    ctx.beginPath();
-    ctx.moveTo(x - lean, 0);
-    ctx.lineTo(x + width - lean, 0);
-    ctx.lineTo(x + width + lean, h);
-    ctx.lineTo(x + lean, h);
-    ctx.closePath();
-    ctx.fill();
+function drawPrismFx(ctx, canvas, levels, songId) {
+  if (!prismLayout || prismLayout.songId !== songId) {
+    prismLayout = {songId, anchor: getHeroFxAnchor(canvas), still: false};
   }
-
-  // Three long spectrum ribbons respond independently to low, mid and high energy.
-  for (let lane = 0; lane < 3; lane++) {
-    const band = bands[lane];
-    const y = h * (0.26 + lane * 0.22);
-    const amplitude = h * (0.025 + band * 0.09 + chorusBoost * 0.025);
-    const phase = t * (0.22 + lane * 0.035) + lane * 1.7;
-    ctx.strokeStyle = rgbaColor(laneColors[lane], 0.11 + energy * 0.1 + band * 0.12);
-    ctx.lineWidth = Math.max(1.2, Math.min(w, h) * (0.002 + band * 0.0018));
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.04, y + Math.sin(phase) * amplitude);
-    ctx.bezierCurveTo(
-      w * 0.24, y - Math.cos(phase * 0.83) * amplitude,
-      w * 0.68, y + Math.sin(phase * 0.71 + 1.2) * amplitude,
-      w * 1.04, y - Math.cos(phase + 0.8) * amplitude
-    );
-    ctx.stroke();
+  const reduced = prefersReducedMotion();
+  if (reduced && prismLayout.still) return;
+  prismLayout.still = reduced;
+  const w = canvas.width, h = canvas.height;
+  const profile = effectProfileForSong(), time = currentCalibratedTime();
+  const section = effectSectionAt(profile, time);
+  const sectionPower = profile ? (section?.intensity ?? 0.28) * (section?.fadeLevel ?? 1) : 1;
+  const chorus = section?.chorus ? sectionPower : 0;
+  const beat = beatPulseForProfile(profile, time);
+  ctx.clearRect(0, 0, w, h);
+  window.VpPrismStage?.draw(ctx, w, h, {time, bars: waveBars, pulse: Math.max(beat, tetoRiseEnergy), chorus, reduced});
+  if (reduced || audio.paused) {
+    fxRingPulses.length = 0;
+    return;
   }
-
-  // Sparse perspective lines provide motion and structure without particle cost.
-  const horizonY = h * (0.79 - bands[0] * 0.035);
-  ctx.strokeStyle = rgbaColor(palette[6], 0.035 + energy * 0.05);
-  ctx.lineWidth = Math.max(1, Math.min(w, h) * 0.0013);
-  for (let ray = 0; ray < 6; ray++) {
-    const foot = (ray / 5) * w;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.5, horizonY);
-    ctx.lineTo(foot, h);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawTeto11Fx(ctx, w, h, cx, cy, levels, profile, fxTime, section, sectionPower, chorusPower, beatPulse, protectedPoint = () => false, baseRadius = null) {
-  const quietGate = smoothStep(0.08, 0.34, levels.motion);
-  const party = smoothStep(0.16, 0.72, levels.motion);
-  if (!profile?.constantRings && quietGate <= 0.01 && levels.glow <= 0.02) return;
-
-  const t = performance.now() / 1000;
-  const scale = Math.max(1, Math.min(w, h) / 760);
-  const chorusLift = section?.chorus ? sectionPower * 0.72 : 0;
-  const chorusBoost = clamp(0, 1, chorusLift / 0.72);
-  const bpmPulse = profile ? beatPulse * (0.3 + sectionPower * 0.7) : 0;
-  const alive = clamp(0, 1, levels.glow * 0.42 + party * 0.32 + bpmPulse * (0.34 + chorusLift * 0.76));
-  const palette = [
-    [255, 91, 54],
-    [255, 58, 171],
-    [70, 218, 255],
-    [255, 232, 91],
-    [132, 102, 255],
-    [78, 255, 167],
-    [236, 242, 255],
-  ];
-  const tetoOrange = palette[0];
-  const pink = palette[1];
-  const cyan = palette[2];
-  const yellow = palette[3];
-  const violet = palette[4];
-  const chrome = palette[6];
-
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-
-  const washDim = 0.6 + chorusBoost * 0.34;
-  const stageWash = ctx.createLinearGradient(0, 0, w, h);
-  stageWash.addColorStop(0, `rgba(255, 58, 171, ${(0.012 + alive * 0.09 + chorusLift * 0.045) * washDim})`);
-  stageWash.addColorStop(0.28, `rgba(70, 218, 255, ${(0.012 + alive * 0.08 + chorusLift * 0.045) * washDim})`);
-  stageWash.addColorStop(0.56, `rgba(255, 232, 91, ${(0.006 + alive * 0.055 + chorusLift * 0.035) * washDim})`);
-  stageWash.addColorStop(0.78, `rgba(255, 91, 54, ${(0.006 + alive * 0.04 + chorusLift * 0.025) * washDim})`);
-  stageWash.addColorStop(1, `rgba(132, 102, 255, ${(0.012 + alive * 0.075 + chorusLift * 0.04) * washDim})`);
-  ctx.fillStyle = stageWash;
-  ctx.fillRect(0, 0, w, h);
-
-  const leftGlow = ctx.createRadialGradient(w * 0.18, h * 0.76, 0, w * 0.18, h * 0.76, Math.max(w, h) * 0.42);
-  leftGlow.addColorStop(0, `rgba(255, 58, 171, ${0.016 + alive * 0.07 + chorusLift * 0.05})`);
-  leftGlow.addColorStop(1, 'rgba(255, 58, 171, 0)');
-  ctx.fillStyle = leftGlow;
-  ctx.fillRect(0, 0, w, h);
-
-  const coreGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * (0.34 + alive * 0.24));
-  coreGlow.addColorStop(0, `rgba(236, 242, 255, ${0.03 + alive * 0.1 + chorusLift * 0.065})`);
-  coreGlow.addColorStop(0.34, `rgba(70, 218, 255, ${0.018 + alive * 0.08 + chorusLift * 0.055})`);
-  coreGlow.addColorStop(0.68, `rgba(255, 91, 54, ${0.006 + alive * 0.035 + chorusLift * 0.025})`);
-  coreGlow.addColorStop(1, 'rgba(70, 218, 255, 0)');
-  ctx.fillStyle = coreGlow;
-  ctx.fillRect(0, 0, w, h);
-
-  drawGenericKineticBackdrop(ctx, w, h, levels, t, palette, beatPulse, chorusBoost);
-
-  const beamDensity = 0.32 + chorusBoost * 0.46;
-  const beamPower = quietGate * (0.08 + party * 0.28 + chorusLift * 0.78) * (0.56 + beatPulse * 0.46);
-  TETO11_BEAMS.forEach((beam, i) => {
-    if (seededUnit((i + 1) * 77.03) > beamDensity) return;
-    const color = palette[beam.colorIndex];
-    const originPhase = (beam.origin + Math.floor(t * 0.18)) % 4;
-    const origins = [
-      {x: w * (0.1 + seededUnit(i * 7.1) * 0.8), y: -h * 0.08, base: Math.PI * 0.5},
-      {x: w * 1.08, y: h * (0.12 + seededUnit(i * 5.4) * 0.78), base: Math.PI},
-      {x: w * (0.1 + seededUnit(i * 3.9) * 0.8), y: h * 1.08, base: -Math.PI * 0.5},
-      {x: -w * 0.08, y: h * (0.12 + seededUnit(i * 9.2) * 0.78), base: 0},
-    ];
-    const origin = origins[originPhase];
-    const sweep = Math.sin(t * beam.speed + beam.phase) * (0.38 + chorusBoost * 0.22);
-    const angle = origin.base + sweep + beatPulse * 0.05;
-    const length = Math.max(w, h) * (0.98 + chorusLift * 0.34);
-    const halfWidth = length * (beam.width + beatPulse * 0.014);
-    const alpha = beamPower * (0.026 + (i % 3) * 0.007 + chorusLift * 0.06);
-    ctx.save();
-    ctx.translate(origin.x, origin.y);
-    ctx.rotate(angle);
-    const beamGrad = ctx.createLinearGradient(0, 0, length, 0);
-    beamGrad.addColorStop(0, rgbaColor(color, alpha * 1.5));
-    beamGrad.addColorStop(0.48, rgbaColor(color, alpha));
-    beamGrad.addColorStop(1, rgbaColor(color, 0));
-    ctx.fillStyle = beamGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(length, halfWidth);
-    ctx.lineTo(length, -halfWidth);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  });
-
-  const ringBase = baseRadius ?? Math.min(w, h) * (0.11 + alive * 0.015);
-  const ringTravel = Math.max(ringBase * 1.6, Math.min(w, h) * (0.28 + alive * 0.1 + chorusBoost * 0.1));
-  drawOutboundPulseRings(ctx, {
-    theme: 'teto11',
-    w,
-    h,
-    cx,
-    cy,
-    levels,
-    profile,
-    fxTime,
-    sectionPower,
-    chorusPower,
-    beatPulse,
-    palette: [tetoOrange, pink, cyan, yellow, violet, chrome],
-    baseRadius: ringBase,
-    travelRadius: ringTravel,
-    alphaBase: 0.2 + chorusBoost * 0.1,
-    lineWidth: (1.05 + alive * 2.7) * scale,
-    life: 0.66,
-  });
-
-  const heartAlpha = quietGate * (0.018 + alive * 0.04 + chorusLift * 0.08);
-  if (heartAlpha > 0.02) {
-    const heartWidth = Math.min(w, h) * (0.22 + alive * 0.08);
-    const startX = cx - heartWidth * 0.5;
-    const startY = cy + Math.min(h * 0.18, 140 * scale);
-    const points = [
-      [0, 0], [0.1, 0], [0.16, -0.1], [0.22, 0.12], [0.34, -0.02],
-      [0.45, -0.02], [0.53, 0.12], [0.62, -0.08], [0.7, 0], [1, 0],
-    ];
-    ctx.save();
-    ctx.translate(startX, startY);
-    ctx.strokeStyle = rgbaColor(pink, heartAlpha * (0.7 + beatPulse * 0.6));
-    ctx.lineWidth = Math.max(1, 1.4 * scale);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = rgbaColor(pink, 0.75);
-    ctx.shadowBlur = 5 * scale * (0.35 + alive);
-    ctx.beginPath();
-    points.forEach((point, index) => {
-      const px = point[0] * heartWidth;
-      const py = point[1] * heartWidth * 0.42;
-      if (index === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  const sparkleDensity = 0.3 + chorusBoost * 0.5;
-  TETO11_SPARKS.forEach((dot, i) => {
-    if (seededUnit((i + 1) * 61.41) > sparkleDensity) return;
-    const color = palette[i % palette.length];
-    const twinkle = 0.5 + Math.sin(t * (0.9 + (i % 8) * 0.12) + dot.phase) * 0.5;
-    const appear = smoothStep(dot.threshold, Math.min(1, dot.threshold + 0.42), party * 0.78 + chorusLift * 0.7 + beatPulse * 0.16);
-    const alpha = appear * quietGate * (0.028 + twinkle * 0.13 + beatPulse * (0.04 + chorusBoost * 0.07));
-    if (alpha <= 0.01) return;
-    const drift = (4 + party * 11 + chorusBoost * 5) * scale;
-    const x = dot.x * w + Math.sin(t * 0.2 + dot.phase) * drift;
-    const y = dot.y * h + Math.cos(t * 0.16 + dot.phase) * drift;
-    if (protectedPoint(x, y)) return;
-    drawLedSpark(ctx, x, y, dot.size * scale * (0.82 + twinkle * 0.42 + beatPulse * 0.52), rgbaColor(color, 0.92), alpha, twinkle);
-  });
-
-  const heartDensity = 0.12 + chorusBoost * 0.32;
-  TETO11_HEARTS.forEach((heart, i) => {
-    if (seededUnit((i + 1) * 19.73) > heartDensity) return;
-    const appear = smoothStep(heart.threshold, Math.min(1, heart.threshold + 0.45), party * 0.58 + chorusLift * 0.7 + beatPulse * 0.12);
-    if (appear <= 0.01) return;
-    const drift = (4 + party * 8 + chorusBoost * 3) * scale;
-    const x = heart.x * w + Math.sin(t * 0.13 + heart.phase) * drift;
-    const y = heart.y * h + Math.cos(t * 0.16 + heart.phase * 0.8) * drift;
-    if (protectedPoint(x, y)) return;
-    const color = i % 3 === 0 ? '#ff3aab' : (i % 3 === 1 ? '#46daff' : '#ff5b36');
-    const alpha = appear * quietGate * (0.032 + chorusBoost * 0.1 + beatPulse * (0.022 + chorusBoost * 0.042));
-    const size = heart.size * scale * (1.7 + chorusBoost * 0.38 + beatPulse * 0.24);
-    drawPixelHeart(ctx, x, y, size, color, alpha, Math.sin(t * 0.22 + heart.phase) * 0.08);
-  });
-
-  const robotAppear = smoothStep(0.28, 0.9, party * 0.68 + chorusLift * 0.58 + beatPulse * 0.1);
-  TETO11_ROBOTS.forEach((bot, i) => {
-    const x = bot.x * w + Math.sin(t * 0.08 + bot.phase) * 8 * scale;
-    const y = bot.y * h + Math.cos(t * 0.11 + bot.phase) * 8 * scale;
-    if (protectedPoint(x, y)) return;
-    const color = rgbaColor(i % 2 ? chrome : cyan, 0.95);
-    const alpha = robotAppear * quietGate * (0.026 + chorusBoost * 0.07 + beatPulse * 0.03);
-    drawRobotHeartGlyph(ctx, x, y, bot.size * scale * (0.78 + chorusBoost * 0.14), alpha, color, beatPulse);
-  });
-
-  ctx.restore();
+  const {cx = w * 0.5, cy = h * 0.5, radius = Math.min(w, h) * 0.12} = prismLayout.anchor || {};
+  drawOutboundPulseRings(ctx, {theme: 'teto11', cx, cy, levels, profile, fxTime: time,
+    sectionPower, chorusPower: chorus, beatPulse: beat, palette: PRISM_RING_COLORS,
+    baseRadius: radius, travelRadius: Math.max(radius * 1.3, Math.min(w, h) * 0.32),
+    alphaBase: 0.43 + chorus * 0.12, lineWidth: Math.max(1, Math.min(w, h) / 350), life: 0.72});
 }
 
 /** Primary colors per Literature Club girl (exact club palette). */
@@ -10402,7 +10090,7 @@ function drawMagicMaidFx(levels, audioTime) {
   ctx.restore();
 }
 
-function drawTetoFx(level) {
+function drawTetoFx(level, theme = activeFxTheme()) {
   const canvas = $('teto-fx');
   const view = $('view-now');
   if (!canvas || !view) return;
@@ -10410,10 +10098,13 @@ function drawTetoFx(level) {
   const ctx = canvas.getContext('2d', { alpha: true });
   const w = canvas.width;
   const h = canvas.height;
+  const levels = smoothTetoFxLevels(level, theme);
+  updateFxState(levels.glow, theme);
+  if (theme === 'teto11') {
+    drawPrismFx(ctx, canvas, levels, renderedFxSongId);
+    return;
+  }
   ctx.clearRect(0, 0, w, h);
-  const levels = smoothTetoFxLevels(level);
-  const theme = activeFxTheme();
-  updateFxState(levels.glow);
   if (theme === 'off') return;
   if (document.body.classList.contains('song-motion-fx-active')) {
     window.SongMotionFx?.draw(ctx, w, h, { time: currentCalibratedTime(), energy: levels.glow });
@@ -10501,10 +10192,6 @@ function drawTetoFx(level) {
   }
   if (theme === 'ddlc') {
     drawDdlcFx(ctx, w, h, cx, cy, levels, profile, fxTime, section, sectionPower, chorusPower, beatPulse, radius);
-    return;
-  }
-  if (theme === 'teto11') {
-    drawTeto11Fx(ctx, w, h, cx, cy, levels, profile, fxTime, section, sectionPower, chorusPower, beatPulse, protectedPoint, radius);
     return;
   }
 
@@ -10639,11 +10326,12 @@ function drawTetoFx(level) {
 }
 
 function drawWaveform(idle = false) {
-  if (activeFxTheme() === 'reference-video') return;
+  const theme = activeFxTheme();
+  if (theme === 'reference-video') return;
   const canvas = $('waveform');
   if (!canvas) return;
   const panel = canvas.closest('.wave-panel') || canvas.parentElement;
-  const waveformVisible = !!panel && getComputedStyle(panel).display !== 'none' && panel.offsetParent !== null;
+  const waveformVisible = theme === 'teto11' ? isNowViewActive() : !!panel && getComputedStyle(panel).display !== 'none' && panel.offsetParent !== null;
   // Hidden theater waveforms still feed the analyser, but skip all bar painting.
   if (waveformVisible && !waveSizeKey) resizeWaveform(true);
   const ctx = canvas.getContext('2d', { alpha: true });
@@ -10655,18 +10343,17 @@ function drawWaveform(idle = false) {
   waveFrame++;
   const analyseThisFrame = !idle && !audio.paused;
 
-  let gradient = null;
-  if (waveformVisible) {
-    gradient = ctx.createLinearGradient(0, 0, w, 0);
-    if (isDiscoFxActive()) {
+  if (waveformVisible && (!waveInk || waveInk.ctx !== ctx || waveInk.w !== w || waveInk.theme !== theme)) {
+    const gradient = ctx.createLinearGradient(0, 0, w, 0);
+    if (theme === 'disco') {
       gradient.addColorStop(0, 'rgba(255, 55, 155, 0.42)');
       gradient.addColorStop(0.5, 'rgba(70, 218, 255, 0.95)');
       gradient.addColorStop(1, 'rgba(246, 78, 255, 0.58)');
-    } else if (isTeto11FxActive()) {
-      gradient.addColorStop(0, 'rgba(255, 91, 54, 0.44)');
-      gradient.addColorStop(0.5, 'rgba(70, 218, 255, 0.98)');
-      gradient.addColorStop(1, 'rgba(236, 242, 255, 0.58)');
-    } else if (isTetoFxActive()) {
+    } else if (theme === 'teto11') {
+      gradient.addColorStop(0, '#ff8878');
+      gradient.addColorStop(0.48, '#76dec6');
+      gradient.addColorStop(1, '#b498ee');
+    } else if (theme === 'teto') {
       gradient.addColorStop(0, 'rgba(132, 42, 28, 0.32)');
       gradient.addColorStop(0.55, 'rgba(255, 150, 45, 0.98)');
       gradient.addColorStop(1, 'rgba(172, 111, 48, 0.72)');
@@ -10675,11 +10362,12 @@ function drawWaveform(idle = false) {
       gradient.addColorStop(0.5, 'rgba(94, 234, 212, 0.95)');
       gradient.addColorStop(1, 'rgba(253, 230, 138, 0.62)');
     }
+    waveInk = {ctx, w, theme, gradient};
   }
 
   const bins = Math.min(WAVE_BAR_COUNT, Math.max(48, Math.floor(w / 10)));
   ensureWaveBars(bins);
-  const isAudible = !!(analyser && waveData && waveTimeData && !audio.paused && analyseThisFrame);
+  const isAudible = !!(analyser && audioCtx && waveData && waveTimeData && !audio.paused && analyseThisFrame);
   // Spatial tracks stay on native <audio> (no analyser) — still animate a soft dual-lead viz
   const nativeSpatialViz = !!(spatialActive && prefersNativeAudio() && !analyser && !audio.paused && audio.src);
   if (isAudible) {
@@ -10692,7 +10380,13 @@ function drawWaveform(idle = false) {
   const barW = Math.max(3, Math.floor(w / bins) - barGap);
   let rmsEnergy = 0;
   let peakEnergy = 0;
-  const bandTargets = new Array(bins).fill(0);
+  const rate = audioCtx?.sampleRate || 0, fftBins = waveData?.length || 0;
+  if (!wavePlan || wavePlan.bins !== bins || wavePlan.rate !== rate || wavePlan.fftBins !== fftBins) {
+    wavePlan = {bins, rate, fftBins, targets: new Float32Array(bins),
+      shape: Array.from({length: bins}, (_, i) => waveBaseShape(i, bins)),
+      ranges: rate && fftBins ? Array.from({length: bins}, (_, i) => waveBandRange(i, bins)) : null};
+  }
+  const bandTargets = wavePlan.targets;
   if (isAudible) {
     // Subsample time-domain for RMS (every 4th sample)
     const step = 4;
@@ -10707,7 +10401,7 @@ function drawWaveform(idle = false) {
     let spectralWeight = 0;
     let spectralSum = 0;
     for (let i = 0; i < bins; i++) {
-      const range = waveBandRange(i, bins);
+      const range = wavePlan.ranges[i];
       bandTargets[i] = waveBandEnergyFromRange(range);
       const energy = bandTargets[i] * bandTargets[i];
       spectralWeight += energy;
@@ -10752,19 +10446,23 @@ function drawWaveform(idle = false) {
   if (waveformVisible) {
     ctx.save();
     ctx.globalAlpha = (!audio.paused && (analyser || nativeSpatialViz)) ? 0.34 + smoothedLevel * 0.22 : 0.18;
-    ctx.fillStyle = isTeto11FxActive()
+    ctx.fillStyle = theme === 'teto11'
       ? 'rgba(236, 242, 255, 0.42)'
-      : isTetoFxActive()
+      : theme === 'teto'
         ? 'rgba(255, 204, 168, 0.36)'
         : 'rgba(235, 235, 240, 0.24)';
     ctx.fillRect(Math.round(w * 0.015), baseline, Math.round(w * 0.97), Math.max(1, Math.round(h * 0.008)));
     ctx.restore();
+    ctx.fillStyle = waveInk.gradient;
+    ctx.beginPath();
   }
 
   const drawAnalysis = isAudible || nativeSpatialViz;
+  const globalGate = smoothStep(0.025, 0.22, smoothedLevel);
+  const breathing = Math.pow(smoothedLevel, 0.9);
   for (let i = 0; i < bins; i++) {
     if (drawAnalysis) {
-      const shape = waveBaseShape(i, bins);
+      const shape = wavePlan.shape[i];
       const center = bandTargets[i];
       const left = bandTargets[Math.max(0, i - 1)];
       const right = bandTargets[Math.min(bins - 1, i + 1)];
@@ -10772,8 +10470,6 @@ function drawWaveform(idle = false) {
       const localPeak = Math.max(0, center - (left + right) * 0.38);
       const xRatio = bins <= 1 ? 0.5 : i / (bins - 1);
       const pitchProximity = 1 - clamp(0, 1, Math.abs(xRatio - wavePitchFocus) / 0.34);
-      const globalGate = smoothStep(0.025, 0.22, smoothedLevel);
-      const breathing = Math.pow(smoothedLevel, 0.9);
       const spectrumHeight = center * 0.7 + localAverage * 0.3 + localPeak * 0.5;
       // Native spatial viz is softer so it doesn't look like a fake analyser
       const gain = nativeSpatialViz && !isAudible ? 0.72 : 1;
@@ -10781,7 +10477,7 @@ function drawWaveform(idle = false) {
       const rate = target > waveBars[i] ? 0.82 : 0.32;
       waveBars[i] = waveBars[i] * (1 - rate) + target * rate;
     } else if (!audio.src) {
-      waveBars[i] = waveBars[i] * 0.99 + waveBaseShape(i, bins) * 0.0008;
+      waveBars[i] = waveBars[i] * 0.99 + wavePlan.shape[i] * 0.0008;
     }
     if (!waveformVisible) continue;
     const amp = Math.max(0.004, softLimit(Math.max(0, waveBars[i] * WAVE_GAIN), WAVE_SOFT_LIMIT));
@@ -10791,22 +10487,21 @@ function drawWaveform(idle = false) {
     const maxBar = Math.max(8, baseline - 2);
     const barH = Math.min(maxBar, Math.max(2, amp * maxBar * 0.92));
     const radius = Math.min(Math.max(2, barW / 2), barH / 2);
-    ctx.fillStyle = gradient;
-    roundedBar(ctx, x, baseline - barH, barW, barH, radius);
+    appendRoundedBar(ctx, x, baseline - barH, barW, barH, radius);
   }
+  if (waveformVisible) ctx.fill();
 
   // Hero level only — do NOT call updatePlaybackVisuals here (was starving the clock)
   const hero = $('hero-play');
-  if (hero) hero.style.setProperty('--level', smoothedLevel.toFixed(3));
+  if (hero && theme !== 'teto11') hero.style.setProperty('--level', smoothedLevel.toFixed(3));
 
   // Effects share the throttled visual loop. DDF owns a separate optimized canvas.
   if (
     isNowViewActive()
-    && isAnyFxActive()
-    && activeFxTheme() !== 'reference-video'
+    && theme !== 'off'
     && !document.body.classList.contains('ddf-theater-active')
   ) {
-    drawTetoFx(smoothedLevel);
+    drawTetoFx(smoothedLevel, theme);
   }
 }
 
@@ -10834,12 +10529,17 @@ function waveBandEnergyFromRange(range) {
 
 function roundedBar(ctx, x, y, w, h, r) {
   ctx.beginPath();
+  appendRoundedBar(ctx, x, y, w, h, r);
+  ctx.fill();
+}
+
+function appendRoundedBar(ctx, x, y, w, h, r) {
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
   ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
-  ctx.fill();
+  ctx.closePath();
 }
 
 function retryCurrentSongAfterError(el) {
@@ -11905,6 +11605,13 @@ document.addEventListener('visibilitychange', () => {
 if (typeof ResizeObserver !== 'undefined') {
   const wavePanel = $('waveform')?.closest('.wave-panel');
   if (wavePanel) new ResizeObserver(() => scheduleNowLayoutSync()).observe(wavePanel);
+  // A new typeface or wrapped title can move the controls without resizing the window.
+  const anchors = new ResizeObserver(() => {
+    if (renderedFxTheme !== 'teto11') return;
+    prismLayout = null;
+    if (audio.paused && isNowViewActive()) scheduleNowLayoutSync();
+  });
+  for (const el of document.querySelectorAll('.now-stage, .now-meta, #hero-play')) anchors.observe(el);
 }
 // Initial measure after first paint (DOM may not have final grid sizes yet)
 $('storage-retry').addEventListener('click', retryPendingStorageWrites);

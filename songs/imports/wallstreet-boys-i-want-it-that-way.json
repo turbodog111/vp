@@ -12,5 +12,18 @@
   "outputAudioSha256": "fdc1d9c2bd1da7d739987302068127804f8abbe8613756dc1e259e0feb70c6d6",
   "importDate": "2026-11-29",
   "audioTag": "wallstreet-and-jensen-audio-20261129",
-  "audioRevision": "4ffb6f28410fc9e165a877d252557026e5bf2fe1"
+  "audioRevision": "4ffb6f28410fc9e165a877d252557026e5bf2fe1",
+  "video": {
+    "asset": "wallstreet-boys-i-want-it-that-way.mp4",
+    "release": "wallstreet-and-jensen-films-v1",
+    "url": "https://github.com/turbodog111/vp/releases/download/wallstreet-and-jensen-films-v1/wallstreet-boys-i-want-it-that-way.mp4",
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "24/1",
+    "videoDuration": 75.041667,
+    "audioDuration": 75.116553,
+    "bytes": 24608109,
+    "sha256": "2776cf21ed6b8bf1197ac73688ae0a71d7be011bee2ec5b7878012ddf56e1c0f",
+    "encoding": "Original untrimmed H.264 picture, stream-copied with the unmodified VP AAC soundtrack; faststart."
+  }
 }

@@ -27,6 +27,16 @@ includes the official 4:3 video of **Outsing the Angels**. It appears in Now
 Playing with **FX for supported songs** enabled; the existing song supplies
 the audio whether the video is on or off.
 
+The [Wallstreet Boys and Jensen Huang videos](https://github.com/turbodog111/vp/releases/tag/wallstreet-and-jensen-films-v1)
+use the same switch: the parody plays at 1080p and the Jensen clip keeps its
+original 4:3 frame at 720p. Neither requires a separate playlist entry.
+If a video cannot load, audio continues; switch FX off and on to retry.
+
+For songs without a dedicated theatre or video, the default stage folds three
+ribbons to bass, mids, and highs over a static color wash. Its canvas has a
+pixel budget independent of the sharp text and controls. Reduce Motion holds
+the ribbons still; playback and seeking still work normally.
+
 ## Features
 
 - Reads each collection's manifest (also via the GitHub API if the site copy is unavailable), preferring `.m4a` when both formats exist
