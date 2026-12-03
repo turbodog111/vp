@@ -6,15 +6,28 @@ from all Spark AI services. Its SQLite database defaults to
 web root. Only the service owner and system administrators should have access.
 Passwords use salted scrypt. Device credentials are random, stored as hashes
 on the server, expire after 180 days, and are revoked independently on logout.
-Browser storage holds a scoped session credential, never the password. Treat
-scripts on the same Pages origin as trusted; use a dedicated web origin before
-hosting untrusted applications alongside VP.
+The saved device credential permits sync and sign-out, never report reads. This
+also applies to devices paired before the change, without deleting their offline
+queue or forcing them to re-enroll. A password-verified sign-in or unlock issues
+a separate eight-hour read credential, held only in JS memory. Device logout or
+password reset revokes linked read credentials in the same database transaction.
+Neither passwords nor read tokens belong in browser storage, URLs, logs or exports.
+
+GitHub Pages repositories on the same hostname share an origin. These controls
+limit what a stored device credential can do; they do not isolate an open tab or
+its pending offline packets from other code on that origin. Use a dedicated
+hostname before hosting untrusted authors' scripts on the same origin.
 
 ## Operation
 
 On the host, use Python 3.10+ with OpenSSL, venv and user systemd. Copy this
 directory to a staging directory and run `sh install-user.sh`. This creates
 a user service on **127.0.0.1:18442 only**; it does not enable public access.
+The user service requires the distribution's Bubblewrap (`/usr/bin/bwrap`):
+the executable and runtime are read-only, the stats directory is writable,
+the rest of the home directory is absent, and temporary files are private.
+Installation and every startup check the actual confinement. There is no
+automatic unconfined fallback. Keep backups outside the service's data directory.
 Confirm user lingering is enabled for unattended runs. For an approved deployment,
 inspect `tailscale funnel status` first. Do not make an existing private serving
 port public. With a free HTTPS port and an authorized Funnel operator, mount
@@ -27,7 +40,8 @@ tailscale funnel --bg --https=443 --set-path=/vp-stats http://127.0.0.1:18442
 The production client calls `https://spark-0af9.tail3b3470.ts.net/vp-stats/v1`; it
 does not send credentials as cookies or query parameters. Only the VP Pages origin
 is allowed by production CORS. A HEALTH request to `/v1/health` is public;
-`/v1/summary` without an account token must return 401. To stop publishing this
+`/v1/summary` without authorization must return 401; a valid saved device
+credential gets 403. Only a password-unlocked read credential can read it. To stop publishing this
 route, remove just its path (`tailscale funnel --https=443 --set-path=/vp-stats off`),
 not the machine's entire Funnel configuration.
 
@@ -58,6 +72,7 @@ node --test scripts/test_listening_stats.cjs
 python3 -B -m unittest discover -s server/listening
 # macOS: two offscreen, separate WKWebView stores; only generated silent audio
 python3 -B scripts/check_listening_webkit.py
+python3 -B scripts/bench_listening.py  # synthetic 180-day database, no production access
 ```
 
 For manual local development set `VP_STATS_DB` to a disposable path outside the

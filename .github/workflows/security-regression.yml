@@ -1,0 +1,31 @@
+name: VP security regressions
+on:
+  push:
+    branches: [main]
+    paths: ['*.html', '*.js', 'demos/**', 'songs/spatial/hrtf-lab/*.html', 'server/listening/**', 'scripts/test_browser_policy.py', 'scripts/test_listening_stats.cjs', '.github/workflows/security-regression.yml']
+  pull_request:
+    paths: ['*.html', '*.js', 'demos/**', 'songs/spatial/hrtf-lab/*.html', 'server/listening/**', 'scripts/test_browser_policy.py', 'scripts/test_listening_stats.cjs', '.github/workflows/security-regression.yml']
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.html
+            /*.js
+            /demos/
+            /songs/spatial/hrtf-lab/index.html
+            /server/listening/
+            /scripts/test_browser_policy.py
+            /scripts/test_listening_stats.cjs
+      - name: Check private history, page policies and playback accounting
+        run: |
+          python3 -B -m unittest discover -s server/listening
+          python3 -B -m unittest discover -s scripts -p 'test_browser_policy.py'
+          node --test scripts/test_listening_stats.cjs

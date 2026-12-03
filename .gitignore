@@ -19,3 +19,13 @@ server/listening/venv/
 *.sqlite3
 *.sqlite3-*
 *.vp-invite
+*.sqlite
+*.sqlite-*
+server/listening/*.db
+server/listening/*.db-*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12

@@ -1,5 +1,5 @@
 import '../../listening-core.js?v=20261202';
-import '../../listening-ui.js?v=20261202';
+import '../../listening-ui.js?v=20261202-private-history';
 
 // These single-recording pages may play a Blob, but their configured source
 // still identifies the same recording as the main library. Never count a silent mirror.

@@ -27,11 +27,43 @@ function deferred() {
   const promise = new Promise((a, b) => { resolve = a; reject = b; });
   return { promise, resolve, reject };
 }
+test('library lookup preserves exact rendition priority and invalidates on a new catalog', () => {
+  const c = context(['normalizeSongRef','libraryIndex','findSongIndex'], {
+    referenceIndex:null, AUDIO_EXTENSION_RE:/\.(mp3|m4a)$/i, library:[
+      {id:'songs/Same.m4a',path:'songs/Same.m4a',name:'Same.m4a'},
+      {id:'songs/other/Same.m4a',path:'songs/other/Same.m4a',name:'Same.m4a'}
+    ]
+  });
+  assert.equal(c.findSongIndex('Same.m4a'),0);
+  assert.equal(c.findSongIndex('songs/other/Same.m4a'),1);
+  assert.equal(c.findSongIndex('./songs/OTHER/Same.mp3'),1);
+  assert.equal(c.findSongIndex('missing'),-1);
+  c.library = c.library.slice().reverse();
+  assert.equal(c.findSongIndex('songs/Same.m4a'),1);
+});
+test('per-frame lookups reuse identity without conflating media edits, bases or covers', () => {
+  let count=0;
+  const c=context(['normalizedMediaUrl','sameMediaUrl','supportedLyricTrackForSong'], {
+    mediaUrlCache:new Map(),mediaUrlBase:'',window:{location:{href:'https://example.test/vp/'}},
+    URL:class extends URL {constructor(...args){super(...args); count++}},
+    lyricTrackCache:new WeakMap(),normalizeSongRef:v=>String(v||'').toLowerCase(),
+    SUPPORTED_LYRIC_TRACKS:{'songs/cover':{scene:'special'}}
+  });
+  const a='./song.m4a?vp_edit=a', b='https://example.test/vp/song.m4a?vp_edit=a&retry=1';
+  for(let n=0;n<1000;n++) assert.equal(c.sameMediaUrl(a,b), true);
+  assert.equal(count,2);
+  assert.equal(c.sameMediaUrl(a,'./song.m4a?vp_edit=b'),false);
+  c.window.location.href='https://example.test/elsewhere/';
+  assert.equal(c.sameMediaUrl(a,b),false);
+  const song={path:'songs/Cover'},other={path:'songs/Original'};
+  assert.strictEqual(c.supportedLyricTrackForSong(song),c.supportedLyricTrackForSong(song));
+  assert.equal(c.supportedLyricTrackForSong(other),null);
+});
 test('a revised audio file keeps its playlist identity but cannot reuse an older media URL', () => {
   const c=context(['audioBaseName','audioFormatRank','preferredAudioFiles','prettyName','encodePath',
     'mapCollectionItems','songRef','normalizedMediaUrl','sameMediaUrl'], {
     AUDIO_EXTENSION_RE:/\.(mp3|m4a)$/i, AUDIO_FILE_RE:/\.(mp3|m4a)$/i, SONG_METADATA_OVERRIDES:{},
-    window:{location:{href:'https://example.test/vp/'}}
+    window:{location:{href:'https://example.test/vp/'}}, mediaUrlCache:new Map(), mediaUrlBase:''
   });
   const catalog=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/manifest.json')));
   const row=catalog.find(r=>r.name==='Caleb Hyles - Your Reality.m4a');

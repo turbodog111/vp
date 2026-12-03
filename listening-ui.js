@@ -5,7 +5,8 @@
   const api = dev ? 'http://127.0.0.1:18442/v1' : 'https://spark-0af9.tail3b3470.ts.net/vp-stats/v1';
   const authKey = 'vp.listening.auth.v1';
   const $ = id => document.getElementById('stats-' + id);
-  let session = null, journal, lookup, art, visible = false, register = false;
+  let session = null, viewToken = null, journal, lookup, art, visible = false, register = false;
+  let bindings;
   let reader, bound, syncTimer, dashTimer, backoff = 0, syncing = null, refreshVersion = 0;
   let shownRange = '', initialized = false, lastFlush = 0, storageFault = false;
   let fullReport = null, activityVersion = 0, dailyRows = [];
@@ -15,7 +16,7 @@
     try {
       const s = JSON.parse(localStorage.getItem(authKey));
       return s && /^[a-f0-9]{32}$/.test(s.account) && /^[a-z0-9_.-]{3,32}$/.test(s.name)
-        && /^[\w-]{43}$/.test(s.token) ? s : null;
+        && /^[\w-]{43}$/.test(s.token) ? {account:s.account, name:s.name, token:s.token} : null;
     } catch { return null; }
   }
   function status(text) { const node = $('status'); if (node && node.textContent !== text) node.textContent = text; }
@@ -38,10 +39,12 @@
   }
   function bind(el, read) {
     if (bound) { sample('pagehide'); meter.reset(); }
+    bindings?.abort();
+    bindings = new AbortController();
     bound = el; reader = read;
     for (const event of ['playing','timeupdate','pause','ended','waiting','seeking','seeked','ratechange',
       'volumechange','loadstart','emptied','abort','error']) {
-      el.addEventListener(event, () => { if (bound === el) sample(event); }, true);
+      el.addEventListener(event, () => sample(event), {capture:true, signal:bindings.signal});
     }
   }
   async function request(path, method, body, token) {
@@ -64,19 +67,20 @@
     if (!session || syncTimer) return;
     syncTimer = setTimeout(() => { syncTimer = null; sync(); }, delay);
   }
-  function changeSession(next) {
+  function changeSession(next, access = null) {
     sample('pagehide'); persist(); meter.reset();
-    session = next; refreshVersion++; shownRange = ''; clearTimeout(syncTimer); syncTimer = null; backoff = 0;
+    session = next; viewToken = access; refreshVersion++; shownRange = ''; clearTimeout(syncTimer); syncTimer = null; backoff = 0;
     fullReport = null; dailyRows = []; activityVersion++;
     if (!$('auth')) { if (session) schedule(200); sample(); return; }
     $('focus').replaceChildren(new Option('All recordings','')); $('activity').hidden = true;
     $('bars').replaceChildren(); $('axis').textContent = ''; $('day-list').replaceChildren();
-    $('auth').hidden = !!session; $('report').hidden = !session; $('account').hidden = !session;
+    $('auth').hidden = !!viewToken; $('report').hidden = !viewToken; $('account').hidden = !session;
+    mode(false);
     $('who').textContent = session?.name || '';
     $('ranking').replaceChildren(); $('empty').textContent = '';
     for (const id of ['total','count','days']) $(id).textContent = '\u2013';
     status(''); sample(); armDashboard();
-    if (session) { if (visible) refresh(); else schedule(200); }
+    if (session) { if (visible && viewToken) refresh(); else schedule(200); }
   }
   function expired(s) {
     if (s !== session) return;
@@ -136,13 +140,13 @@
   }
   async function activity() {
     const seq = ++activityVersion, report = fullReport, s = session, focus = $('focus').value;
-    if (!s || !report) return;
+    if (!s || !viewToken || !report) return;
     const {bounds, tz, data} = report;
     dailyRows = []; $('bars').replaceChildren(); $('day-list').replaceChildren(); $('axis').textContent = '';
     $('activity').hidden = !data.days.length;
     if (!data.days.length) return;
     try {
-      const {days} = focus ? await request('/activity','POST',{...bounds,tz,song:focus},s.token) : data;
+      const {days} = focus ? await request('/activity','POST',{...bounds,tz,song:focus},viewToken) : data;
       if (seq !== activityVersion || report !== fullReport || s !== session) return;
       const first = bounds.from ? isoDate(new Date(bounds.from*60000)) : data.days[0][0];
       const last = isoDate(new Date(Math.min(Date.now(),bounds.to*60000-1)));
@@ -156,7 +160,7 @@
       dailyRows = days; drawDailyList();
     } catch(e) {
       if (seq !== activityVersion || s !== session) return;
-      if (e.status === 401) expired(s);
+      if (e.status === 401 || e.status === 403) changeSession(s);
       else $('axis').textContent = 'Daily activity is unavailable.';
     }
   }
@@ -177,7 +181,7 @@
     $('ranking').replaceChildren(frag);
   }
   async function refresh() {
-    if (!visible || !session) return;
+    if (!visible || !session || !viewToken) return;
     const s = session, v = ++refreshVersion, period = $('period').value;
     const bounds = range(period, $('from').value, $('to').value);
     $('dates').hidden = period !== 'custom';
@@ -194,7 +198,7 @@
       if (s !== session || v !== refreshVersion || !visible) return;
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
       const params = new URLSearchParams({...bounds, tz});
-      const data = await request('/summary?' + params, 'GET', undefined, s.token);
+      const data = await request('/summary?' + params, 'GET', undefined, viewToken);
       if (s !== session || v !== refreshVersion || !visible) return;
       draw(data);
       fullReport = {bounds,tz,data};
@@ -209,25 +213,29 @@
       if (current) status('All devices \u00b7 Updated ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}));
     } catch (e) {
       if (s !== session || v !== refreshVersion || !visible) return;
-      if (e.status === 401) expired(s);
+      if (e.status === 401 || e.status === 403) changeSession(s);
       else status('Stats unavailable. New listening stays queued on this device.');
     }
   }
   function armDashboard() {
     clearInterval(dashTimer);
-    if (visible && session && !document.hidden) dashTimer = setInterval(refresh, 60000);
+    if (visible && viewToken && !document.hidden) dashTimer = setInterval(refresh, 60000);
   }
   function view(on) {
     visible = on; armDashboard();
     if (initialized && visible && session) refresh();
   }
   function mode(on) {
-    register = on;
+    register = !session && on;
     const f = $('auth').elements;
-    $('invite-label').hidden = !on; f.invite.disabled = !on; f.invite.required = on;
-    f.password.autocomplete = on ? 'new-password' : 'current-password'; f.password.minLength = on ? 12 : 1;
-    $('auth-submit').textContent = on ? 'Create account' : 'Sign in';
-    $('mode').textContent = on ? 'Back to sign in' : 'Create account'; status('');
+    $('invite-label').hidden = !register; f.invite.disabled = !register; f.invite.required = register;
+    f.password.autocomplete = register ? 'new-password' : 'current-password'; f.password.minLength = register ? 12 : 1;
+    f.username.readOnly = !!session; if (session) f.username.value = session.name;
+    $('auth-submit').textContent = session ? 'Unlock history' : register ? 'Create account' : 'Sign in';
+    $('mode').hidden = !!session; $('mode').textContent = register ? 'Back to sign in' : 'Create account';
+    $('auth-note').textContent = session ? 'Listening is syncing. Unlock to view your history in this tab.'
+      : 'Listening history is private and starts when you sign in.';
+    status('');
   }
   function init(find, paint) {
     if (initialized) return;
@@ -235,9 +243,9 @@
     try { journal = new Journal(localStorage, () => crypto.randomUUID()); }
     catch { status('Browser storage is required for private listening stats.'); if ($('auth-submit')) $('auth-submit').disabled = true; return; }
     window.addEventListener('storage', e => { if (e.key === authKey || e.key === null) changeSession(savedSession()); });
-    window.addEventListener('online', () => { if (visible) refresh(); else if (session) sync(); });
+    window.addEventListener('online', () => { if (visible && viewToken) refresh(); else if (session) sync(); });
     window.addEventListener('pagehide', () => { sample('pagehide'); persist(); });
-    window.addEventListener('pageshow', () => { if (session) { sample(); if (visible) refresh(); else schedule(200); } });
+    window.addEventListener('pageshow', () => { if (session) { sample(); if (visible && viewToken) refresh(); else schedule(200); } });
     document.addEventListener('visibilitychange', () => { sample(); persist(); armDashboard(); if (!document.hidden && visible) refresh(); });
     document.addEventListener('freeze', () => { sample('freeze'); persist(); });
     if (!$('auth')) { changeSession(savedSession()); return; }
@@ -248,15 +256,21 @@
     $('mode').addEventListener('click', () => mode(!register));
     $('auth').addEventListener('submit', async e => {
       e.preventDefault(); const f = e.currentTarget.elements;
+      const previous = session;
       $('auth-submit').disabled = true; $('mode').disabled = true; status(register ? 'Creating account\u2026' : 'Signing in\u2026');
       try {
-        const body = {name:f.username.value.trim().toLowerCase(), password:f.password.value};
+        const body = {name:f.username.value.trim().toLowerCase(), password:f.password.value, requestView:true};
         if (register) body.invite = f.invite.value.trim();
-        const next = await request(register ? '/register' : '/login','POST',body);
-        f.password.value = ''; f.invite.value = ''; mode(false);
-        try { localStorage.setItem(authKey, JSON.stringify(next)); }
-        catch { await request('/logout','POST',undefined,next.token).catch(() => {}); throw Error('Device storage is unavailable. Sign in again once it is enabled.'); }
-        changeSession(next);
+        const reply = await request(previous ? '/unlock' : register ? '/register' : '/login','POST',body,previous?.token);
+        if (session !== previous) return;
+        if (!/^[\w-]{43}$/.test(reply.viewToken || '')) throw Error('Private history could not be unlocked. Refresh VP and try again.');
+        f.password.value = ''; f.invite.value = '';
+        const device = previous || {account:reply.account, name:reply.name, token:reply.token};
+        if (!previous) {
+          try { localStorage.setItem(authKey, JSON.stringify(device)); }
+          catch { await request('/logout','POST',undefined,device.token).catch(() => {}); throw Error('Device storage is unavailable. Sign in again once it is enabled.'); }
+        }
+        changeSession(device, reply.viewToken);
       } catch (e) { status(e.message); }
       finally { $('auth-submit').disabled = false; $('mode').disabled = false; }
     });
@@ -273,6 +287,7 @@
     for (const id of ['period','from','to']) $(id).addEventListener('change', refresh);
     $('refresh').addEventListener('click', refresh);
     changeSession(savedSession());
+    $('auth-submit').disabled = false;
   }
   window.VPListening = {bind, checkpoint:sample, view, init};
 })();

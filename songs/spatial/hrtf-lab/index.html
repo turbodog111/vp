@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-9djw6DwbhNI3hUbijpvw4dsN0TEZmvc1cNJ9jbDgPHw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HRTF Clip Lab — 30s A/B</title>
 <style>
@@ -220,14 +222,15 @@
   const status = document.getElementById('pick-status');
   const key = 'vp_hrtf_lab_pick';
   function applyPick(id) {
+    let title;
     document.querySelectorAll('.card').forEach(c => {
       const on = c.dataset.id === id;
+      if (on) title = c.querySelector('h2')?.textContent;
       c.classList.toggle('winner', on);
       c.querySelector('.picked-label').classList.toggle('hidden', !on);
     });
-    if (id) {
+    if (title) {
       localStorage.setItem(key, id);
-      const title = document.querySelector(`.card[data-id="${id}"] h2`)?.textContent || id;
       status.textContent = `Your pick: ${title} — tell me this id (“${id}”) and I’ll bake the full track.`;
     }
   }

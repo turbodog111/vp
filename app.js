@@ -217,6 +217,10 @@ let playlistRecoveryBackupKey = null;
 let deletedDefaultPlaylists = loadDeletedDefaults();
 
 let library = [];
+let referenceIndex = null;
+const lyricTrackCache = new WeakMap();
+const mediaUrlCache = new Map();
+let mediaUrlBase = '';
 let libraryLoadSerial = 0;
 const collectionSnapshots = new Map();
 let queue = [];
@@ -1023,18 +1027,24 @@ function normalizeSongRef(ref) {
 
 function normalizedMediaUrl(value) {
   if (!value) return '';
+  const base = window.location.href;
+  if (base !== mediaUrlBase) { mediaUrlCache.clear(); mediaUrlBase = base; }
+  if (mediaUrlCache.has(value)) return mediaUrlCache.get(value);
   try {
-    const url = new URL(value, window.location.href);
+    const url = new URL(value, base);
     // Retries address the same media, but two edits can share a playlist path.
     const edit = url.searchParams.get('vp_edit');
-    return `${url.origin}${url.pathname}${edit ? '?vp_edit=' + encodeURIComponent(edit) : ''}`;
+    const key = `${url.origin}${url.pathname}${edit ? '?vp_edit=' + encodeURIComponent(edit) : ''}`;
+    if (mediaUrlCache.size >= 64) mediaUrlCache.clear();
+    mediaUrlCache.set(value, key);
+    return key;
   } catch {
     return String(value).split('?')[0];
   }
 }
 
 function sameMediaUrl(a, b) {
-  return !!a && !!b && normalizedMediaUrl(a) === normalizedMediaUrl(b);
+  return !!a && !!b && (a === b || normalizedMediaUrl(a) === normalizedMediaUrl(b));
 }
 
 function audioElementMatchesCurrentSong(el) {
@@ -1089,18 +1099,25 @@ function refMatchesSong(ref, song) {
   return normalizeSongRef(song.id) === normalized || normalizeSongRef(song.name) === normalized;
 }
 
+function libraryIndex() {
+  if (referenceIndex?.list === library) return referenceIndex;
+  const ids = new Map(), names = new Map(), aliases = new Map(), paths = new Map();
+  library.forEach((song, i) => {
+    if (!ids.has(song.id)) ids.set(song.id, i);
+    if (!names.has(song.name)) names.set(song.name, i);
+    if (!paths.has(song.path)) paths.set(song.path, song);
+    for (const value of new Set([song.id, song.path, song.name])) {
+      const key = normalizeSongRef(value);
+      if (!aliases.has(key)) aliases.set(key, i);
+    }
+  });
+  return referenceIndex = {list:library, ids, names, aliases, paths};
+}
+
 function findSongIndex(ref) {
-  let idx = library.findIndex(song => song.id === ref);
-  if (idx < 0) idx = library.findIndex(song => song.name === ref);
-  if (idx < 0) {
-    const normalized = normalizeSongRef(ref);
-    idx = library.findIndex(song => (
-      normalizeSongRef(song.id) === normalized ||
-      normalizeSongRef(song.path) === normalized ||
-      normalizeSongRef(song.name) === normalized
-    ));
-  }
-  return idx;
+  if (!ref) return -1;
+  const {ids, names, aliases} = libraryIndex();
+  return ids.get(ref) ?? names.get(ref) ?? aliases.get(normalizeSongRef(ref)) ?? -1;
 }
 
 function currentSong() {
@@ -1109,11 +1126,16 @@ function currentSong() {
 
 function supportedLyricTrackForSong(song = currentSong()) {
   if (!song) return null;
-  const keys = [song.path, song.id, song.name].map(normalizeSongRef);
-  for (const key of keys) {
-    if (SUPPORTED_LYRIC_TRACKS[key]) return { key, ...SUPPORTED_LYRIC_TRACKS[key] };
+  if (lyricTrackCache.has(song)) return lyricTrackCache.get(song);
+  let result = null;
+  for (const ref of [song.path, song.id, song.name]) {
+    const key = normalizeSongRef(ref);
+    if (Object.hasOwn(SUPPORTED_LYRIC_TRACKS, key)) {
+      result = {key, ...SUPPORTED_LYRIC_TRACKS[key]}; break;
+    }
   }
-  return null;
+  lyricTrackCache.set(song, result);
+  return result;
 }
 
 function isOneMoreBiteSong(song = currentSong()) {
@@ -3335,7 +3357,7 @@ function renderLibraryFilterControls() {
     const fresh = libraryFilterEditing ? [] : newSongsHiddenByFilter(filter, paths);
     notice.hidden = fresh.length === 0;
     if (fresh.length) {
-      const titles = fresh.map(path => songTitleText(library.find(song => song.path === path))).slice(0, 3);
+      const titles = fresh.slice(0, 3).map(path => songTitleText(libraryIndex().paths.get(path)));
       const more = fresh.length > 3 ? ` and ${fresh.length - 3} more` : '';
       $('library-filter-notice-text').textContent = fresh.length === 1
         ? `A new song isn't shown in “${filter.name}”: ${titles[0]}.`
@@ -3421,21 +3443,21 @@ async function loadLibrary() {
   const loaded = [];
   const errors = [];
   const snapshots = new Map(collectionSnapshots);
-  for (const collection of COLLECTIONS) {
-    try {
-      const songs = await fetchCollection(collection);
-      if (serial !== libraryLoadSerial) return;
-      snapshots.set(collection.id, songs);
-      loaded.push(...songs);
-    } catch (error) {
-      if (serial !== libraryLoadSerial) return;
+  const results = await Promise.allSettled(COLLECTIONS.map(collection => fetchCollection(collection)));
+  if (serial !== libraryLoadSerial) return;
+  for (const [i, result] of results.entries()) {
+    const collection = COLLECTIONS[i];
+    if (result.status === 'fulfilled') {
+      snapshots.set(collection.id, result.value);
+      loaded.push(...result.value);
+    } else {
+      const error = result.reason;
       loaded.push(...(snapshots.get(collection.id) || library.filter(song => song.collection === collection.id)));
       if (error.status !== 404 || collection.id === 'secular') {
         errors.push({ collection, error });
       }
     }
   }
-  if (serial !== libraryLoadSerial) return;
   const queuedRefs = queue.map(index => songRef(library[index])).filter(Boolean);
   const unshuffledRefs = unshuffledQueue?.map(index => songRef(library[index])).filter(Boolean);
   const activeSong = currentSong();
@@ -3444,13 +3466,13 @@ async function loadLibrary() {
   // It disappears on a later refresh after selection moves to another song.
   if (activeSong && !loaded.some(song => songRef(song) === activeRef)) loaded.push(activeSong);
   snapshots.forEach((songs, id) => collectionSnapshots.set(id, songs));
+  const collator = new Intl.Collator(undefined, {sensitivity:'base', numeric:true});
   library = loaded.sort((a, b) => {
     const collectionSort = COLLECTION_ORDER.get(a.collection) - COLLECTION_ORDER.get(b.collection);
     // Alphabetical by title (artist breaks ties), matching how songs are now shown.
-    const order = { sensitivity: 'base', numeric: true };
     return collectionSort
-      || (a.title || a.displayName || '').localeCompare(b.title || b.displayName || '', undefined, order)
-      || (a.artist || '').localeCompare(b.artist || '', undefined, order);
+      || collator.compare(a.title || a.displayName || '', b.title || b.displayName || '')
+      || collator.compare(a.artist || '', b.artist || '');
   });
   if (queuedRefs.length) {
     queue = queuedRefs.map(findSongIndex).filter(index => index >= 0);
@@ -4409,6 +4431,7 @@ function cacheSpatialEls() {
 }
 
 const spatialMapBySlug = {};
+const spatialRequests = new Map();
 
 function normalizeSpatialMap(data) {
   const map = data && data.keyframes
@@ -4434,22 +4457,17 @@ spatialMapBySlug['jumpy_moving_leads'] = normalizeSpatialMap(JSON.parse(JSON.str
 function fetchSpatialSlug(slug) {
   if (!slug || spatialMapBySlug[slug]) return Promise.resolve(spatialMapBySlug[slug] || null);
   // slow glide file is DDF_travel_jumpy_slow_glide.json (slug jumpy_slow_glide)
-  return fetch(`./songs/spatial/DDF_travel_${slug}.json`)
+  if (spatialRequests.has(slug)) return spatialRequests.get(slug);
+  const request = fetch(`./songs/spatial/DDF_travel_${slug}.json`)
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
       if (!data) return null;
       spatialMapBySlug[slug] = normalizeSpatialMap(data);
       return spatialMapBySlug[slug];
     })
-    .catch(() => null);
-}
-
-function preloadSpatialMaps() {
-  fetchSpatialSlug('jumpy_moving_leads');
-  fetchSpatialSlug('jumpy_slow_glide');
-  fetchSpatialSlug('female_dom_rectangle');
-  loadDdfLyrics();
-  loadDdfLeadMaps();
+    .catch(() => null).finally(() => spatialRequests.delete(slug));
+  spatialRequests.set(slug, request);
+  return request;
 }
 
 function loadSpatialMap(song = currentSong()) {
@@ -5101,6 +5119,7 @@ function paintSpatialGuide(timeSec, force = false) {
 /* ---------- DDF Theater (full DDLC custom UI) ---------- */
 let ddfLyricsCache = null;
 let ddfLeadMaps = null;
+let ddfLyricsRequest, ddfLeadRequest;
 let ddfLastLineIdx = -1;
 let ddfLastLeadMode = '';
 let ddfFullListBuilt = false;
@@ -5507,27 +5526,24 @@ function cacheDdfTheaterEls() {
 
 function loadDdfLyrics() {
   if (ddfLyricsCache) return Promise.resolve(ddfLyricsCache);
-  return fetch(`./songs/spatial/ddf_dual_lyrics.json?v=${encodeURIComponent(document.querySelector('meta[name="vp-build"]')?.content || '1')}`)
+  return ddfLyricsRequest ||= fetch(`./songs/spatial/ddf_dual_lyrics.json?v=${encodeURIComponent(document.querySelector('meta[name="vp-build"]')?.content || '1')}`)
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
       ddfLyricsCache = data;
       return data;
     })
-    .catch(() => null);
+    .catch(() => null).finally(() => { ddfLyricsRequest = null; });
 }
 
 function loadDdfLeadMaps() {
   if (ddfLeadMaps) return Promise.resolve(ddfLeadMaps);
-  return fetch(`./songs/spatial/ddf_lead_maps.json?v=${encodeURIComponent(document.querySelector('meta[name="vp-build"]')?.content || '1')}`)
+  return ddfLeadRequest ||= fetch(`./songs/spatial/ddf_lead_maps.json?v=${encodeURIComponent(document.querySelector('meta[name="vp-build"]')?.content || '1')}`)
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
-      ddfLeadMaps = data || {};
+      ddfLeadMaps = data;
       return ddfLeadMaps;
     })
-    .catch(() => {
-      ddfLeadMaps = {};
-      return ddfLeadMaps;
-    });
+    .catch(() => null).finally(() => { ddfLeadRequest = null; });
 }
 
 /** Map song title → lead map id */
@@ -5736,6 +5752,7 @@ function setDdfTheaterActive(want, song = currentSong()) {
     ddfFxSizeKey = '';
     ddfFxCtx = null;
     Promise.all([loadDdfLyrics(), loadDdfLeadMaps()]).then(() => {
+      if (songClockId(song) !== songClockId(currentSong())) return;
       buildFullLyricsList(song);
       updateCurrentLyrics(currentCalibratedTime(), true);
     });
@@ -11624,7 +11641,7 @@ if (typeof ResizeObserver !== 'undefined') {
 $('storage-retry').addEventListener('click', retryPendingStorageWrites);
 $('storage-download').addEventListener('click', downloadStorageRecovery);
 renderStorageStatus();
-window.VPListening?.init(path => library.find(song => song.path === path), paintSongArt);
+window.VPListening?.init(path => libraryIndex().paths.get(path), paintSongArt);
 window.LyricWorkbench?.init({
   song: currentSong,
   time: currentCalibratedTime,
@@ -11638,7 +11655,5 @@ window.LyricWorkbench?.init({
 scheduleNowLayoutSync();
 updateFxState();
 publishDesktopEffectsState(true);
-loadSpatialMap(); // embed into cache immediately
-preloadSpatialMaps(); // warm jumpy/traveling-voices map
 loadSongCovers();
 loadLibrary();

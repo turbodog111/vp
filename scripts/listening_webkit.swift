@@ -18,6 +18,10 @@ import WebKit
         func browser(_ width: Int) -> WKWebView {
             let config = WKWebViewConfiguration()
             config.websiteDataStore = .nonPersistent()
+            config.userContentController.addUserScript(WKUserScript(source: """
+                window.qaViolations=[];
+                document.addEventListener('securitypolicyviolation', e => window.qaViolations.push(e.effectiveDirective));
+                """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
             config.mediaTypesRequiringUserActionForPlayback = []
             if #available(macOS 14.0, *) { config.preferences.inactiveSchedulingPolicy = .none }
             let rect = NSRect(x: -14000, y: -14000, width: width, height: 640)
@@ -40,6 +44,9 @@ import WebKit
         let a = browser(1024), b = browser(320)
         for page in [a,b] {
             try await wait(page, "document.querySelector('.song-row')")
+            guard try await js(page, "return (await document.fonts.load('600 16px \"Atkinson Hyperlegible Next\"','VP')).some(f=>f.status==='loaded')") as? Bool == true else {
+                throw NSError(domain:"First-party variable font did not load", code:6)
+            }
             _ = try await js(page, "document.querySelector('[data-view=stats]').click()")
         }
         let auth = """
@@ -71,8 +78,12 @@ import WebKit
         try await wait(b, "Object.keys(localStorage).some(k=>k.startsWith('vp.listening.packet.v1:'))")
         _ = try await js(b, "window.oldTestDocument=true")
         b.reload()
-        try await wait(b, "!window.oldTestDocument && document.querySelector('.song-row') && !document.getElementById('stats-report').hidden")
+        try await wait(b, "!window.oldTestDocument && document.querySelector('.song-row') && document.getElementById('stats-auth-submit').textContent==='Unlock history'")
         _ = try await js(b, "document.querySelector('[data-view=stats]').click()")
+        try await wait(b, "document.getElementById('stats-report').hidden && !document.getElementById('stats-account').hidden && Object.keys(JSON.parse(localStorage.getItem('vp.listening.auth.v1'))).sort().join(',')==='account,name,token'")
+        // Replay queued listening before reading any history or requesting another read credential.
+        try await wait(b, "!Object.keys(localStorage).some(k=>k.startsWith('vp.listening.packet.v1:'))")
+        _ = try await js(b, auth, ["invite":""])
         try await wait(b, "parseInt(document.getElementById('stats-total').textContent)>=\(first+1)")
         let after = (try await js(b, "return parseInt(document.getElementById('stats-total').textContent)")) as! Int
         guard first >= 2, after < 12 else { throw NSError(domain:"Seek was counted", code:3) }
@@ -83,6 +94,19 @@ import WebKit
         try await wait(b, "document.querySelector('#view-stats').scrollWidth<=document.querySelector('#view-stats').clientWidth+1")
         _ = try await js(b, "document.getElementById('stats-logout').click()")
         try await wait(b, "!document.getElementById('stats-auth').hidden && !document.querySelector('.stats-row')")
-        print("Two independent WebKit stores: shared totals", first, "->", after, "seconds; offline replay after reload, per-song dates, seek, 320px layout and sign-out passed.")
+        guard try await js(b, "return (await fetch('/qa/verify-cold')).ok") as? Bool == true else {
+            throw NSError(domain:"Unselected spatial theater requested data", code:4)
+        }
+        _ = try await js(b, """
+            document.querySelector('[data-view=library]').click();
+            [...document.querySelectorAll('.song-row .song-name')].find(e=>e.textContent.includes('Slow Glide')).click();
+            """)
+        try await wait(b, "Array.isArray(ddfLyricsCache?.lines) && ddfLeadMaps && spatialMapBySlug.jumpy_slow_glide")
+        _ = try await js(b, "document.getElementById('audio').pause()")
+        for page in [a,b] {
+            let violations = try await js(page, "return window.qaViolations") as? [String]
+            guard violations == [] else { throw NSError(domain:"CSP: " + (violations ?? ["unavailable"]).joined(separator:","), code:5) }
+        }
+        print("Two WebKit stores: shared totals", first, "->", after, "seconds; private unlock after reload, offline sync while locked, seek, 320px layout, sign-out and CSP passed.")
     }
 }

@@ -3,11 +3,17 @@ Description=VP private listening history
 After=network.target
 
 [Service]
-ExecStart=%h/.local/lib/vp-listening/venv/bin/python %h/.local/lib/vp-listening/service.py serve
+ExecStartPre=/bin/sh %h/.local/lib/vp-listening/run-confined.sh --check
+ExecStart=/bin/sh %h/.local/lib/vp-listening/run-confined.sh serve
 Restart=on-failure
 RestartSec=5
 UMask=0077
 NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
 LimitNOFILE=256
 MemoryMax=192M
 

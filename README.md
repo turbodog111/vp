@@ -71,6 +71,9 @@ recorded; existing devices have no historic listening log to import.
 The hosted standalone desktop theaters share sign-in with VP on the same origin
 and count only their audible recording, not silent visual mirrors. An offline
 checkout on a different origin cannot inherit the hosted site's credentials.
+After reopening VP, the device keeps tracking without asking for a password.
+Select **Stats → Unlock history** to see the leaderboard again. Read access stays
+in that tab's memory for up to eight hours; the saved device credential cannot read reports.
 
 The leaderboard ranks individual recordings (covers remain distinct) by time
 played in **Today, Last 7 days, Last 30 days, This year, All time or Custom dates**.
