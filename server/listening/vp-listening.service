@@ -1,0 +1,15 @@
+[Unit]
+Description=VP private listening history
+After=network.target
+
+[Service]
+ExecStart=%h/.local/lib/vp-listening/venv/bin/python %h/.local/lib/vp-listening/service.py serve
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+LimitNOFILE=256
+MemoryMax=192M
+
+[Install]
+WantedBy=default.target

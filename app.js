@@ -3093,6 +3093,7 @@ function publishDesktopEffectsState(force = false, timeOverride = null) {
 function switchView(view) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${view}`));
+  window.VPListening?.view(view === 'stats');
   if (view === 'playlists') renderPlaylists();
   if (view === 'now') {
     // Layout must settle before measuring wave-panel (was sizing against stale boxes)
@@ -10594,6 +10595,10 @@ function retryCurrentSongAfterError(el) {
 function bindAudioElementEvents(el) {
   if (!el || el.dataset.vpBound === '1') return;
   el.dataset.vpBound = '1';
+  window.VPListening?.bind(el, () => {
+    if (el !== audio || !audioElementMatchesCurrentSong(el) || !sameMediaUrl(el.currentSrc, expectedMediaUrl)) return null;
+    return {song: currentSong().path, audible: playerVolume > 0 && !el.muted && el.volume > 0};
+  });
   ['loadstart', 'loadedmetadata', 'canplay', 'play', 'playing', 'pause', 'waiting', 'seeking', 'seeked', 'stalled', 'suspend', 'ended', 'error'].forEach(eventName => {
     el.addEventListener(eventName, () => {
       if (el !== audio) return;
@@ -10787,6 +10792,7 @@ function updateVolumeIcon(volume = playerVolume) {
 }
 
 function setPlayerVolume(value, notify = false) {
+  window.VPListening?.checkpoint();
   playerVolume = parseVolume(value, playerVolume);
   writeSetting('vp_volume', playerVolume.toString());
   const volumeEl = $('volume');
@@ -10799,6 +10805,7 @@ function setPlayerVolume(value, notify = false) {
     audio.volume = playerVolume;
   }
   updateVolumeIcon(playerVolume);
+  window.VPListening?.checkpoint();
   updateTimingDebug();
   if (notify) {
     const pct = Math.round(playerVolume * 100);
@@ -11617,6 +11624,7 @@ if (typeof ResizeObserver !== 'undefined') {
 $('storage-retry').addEventListener('click', retryPendingStorageWrites);
 $('storage-download').addEventListener('click', downloadStorageRecovery);
 renderStorageStatus();
+window.VPListening?.init(path => library.find(song => song.path === path), paintSongArt);
 window.LyricWorkbench?.init({
   song: currentSong,
   time: currentCalibratedTime,

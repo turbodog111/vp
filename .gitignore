@@ -12,3 +12,10 @@ node_modules/
 songs/mp3-backup/
 songs/source-video/
 songs/christian/mp3-backup/
+
+# Private stats state and local service environments must never be published.
+__pycache__/
+server/listening/venv/
+*.sqlite3
+*.sqlite3-*
+*.vp-invite

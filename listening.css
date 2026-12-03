@@ -1,0 +1,45 @@
+#view-stats.active { flex: 1 1 0; overflow: auto; }
+#view-stats [hidden] { display: none !important; }
+.stats-inner { max-width: 58rem; margin: 0 auto; padding: 12px 0 28px; color: var(--fg); }
+.stats-head, .stats-tools, .stats-actions, #stats-account, #stats-dates { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stats-head { justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.stats-head h1 { margin: 0; font-size: 1.5rem; }
+#view-stats h2 { margin: 18px 0 6px; font-size: 1.1rem; }
+#view-stats label { display: grid; gap: 4px; font-size: .875rem; color: var(--fg-dim); }
+#view-stats input, #view-stats select { background-color: var(--panel); border: 1px solid var(--border); color: var(--fg); border-radius: 5px; padding: 7px 10px; min-height: 36px; min-width: 0; font: inherit; }
+#stats-auth { max-width: 23rem; display: grid; gap: 12px; margin-top: 20px; }
+#stats-auth-submit { background: var(--look-accent); color: var(--look-accent-fg); border: 0; padding: 8px 18px; border-radius: 5px; font: inherit; cursor: pointer; }
+#view-stats .ghost { border: 1px solid var(--border); background: var(--panel); color: var(--fg); border-radius: 5px; padding: 7px 10px; }
+.stats-tools { align-items: end; margin: 18px 0; }
+.stats-tools #stats-refresh { margin-left: auto; }
+.stats-metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 0; padding: 12px 0; border-block: 1px solid var(--border); }
+.stats-metrics div { padding: 0 10px; border-left: 1px solid var(--border); }
+.stats-metrics div:first-child { padding-left: 0; border: none; }
+.stats-metrics dt, #stats-empty, #stats-status, #stats-auth small, #stats-who, .stats-artist { color: var(--fg-dim); }
+.stats-metrics dd { margin: 3px 0 0; font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+#stats-ranking { list-style: none; padding: 0; margin: 0; }
+.stats-row { display: grid; grid-template-columns: 2ch 32px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.stats-rank { text-align: right; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+.stats-song { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.stats-row .song-art { width: 32px; height: 32px; }
+.stats-artist, #stats-status { font-size: .85rem; }
+.stats-row time { font-variant-numeric: tabular-nums; color: var(--fg); }
+.stats-weight { display: block; height: 2px; width: var(--share); margin-top: 3px; background: var(--look-accent); }
+.stats-chart-head, #stats-axis { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stats-chart-head { margin: 15px 0 8px; }
+#view-stats .stats-chart-head h2 { margin: 0; }
+#stats-focus { max-width: min(100%, 24rem); }
+#stats-bars { display: flex; align-items: end; gap: 3px; height: 54px; border-bottom: 1px solid var(--border); }
+#stats-bars i { flex: 1; height: var(--level); background: var(--look-accent); border-radius: 1px 1px 0 0; }
+#stats-bars i[data-empty=true] { background: var(--border); }
+#stats-axis, #stats-breakdown { color: var(--fg-dim); font-size: .82rem; margin-top: 5px; }
+#stats-breakdown summary { width: fit-content; cursor: pointer; }
+#stats-day-list { display: grid; grid-template-columns: auto 1fr; max-height: 12rem; overflow: auto; gap: 4px 12px; }
+#stats-day-list dd { margin: 0; color: var(--fg); }
+@media (max-width: 480px) {
+  .stats-inner { padding-top: 4px; }
+  .stats-head h1 { font-size: 1.25rem; }
+  .stats-metrics dd { font-size: 1.05rem; }
+  #view-stats .stats-metrics dt { font-size: .82rem; }
+  .stats-row { gap: 6px; }
+}

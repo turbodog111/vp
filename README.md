@@ -1,6 +1,6 @@
 # vp
 
-Personal music player. Static site, no backend. Secular songs live in `songs/`, Christian songs live in `songs/christian/`, and playlists live in your browser.
+Personal music player. The website and music are public and static; only optional listening accounts use a separate backend. Secular songs live in `songs/`, Christian songs live in `songs/christian/`, and playlists live in your browser.
 
 Live at: https://turbodog111.github.io/vp/
 
@@ -46,6 +46,7 @@ the ribbons still; playback and seeking still work normally.
 - Create / delete playlists (stored in `localStorage`)
 - Add/remove songs to playlists from the library
 - Play a playlist in order or shuffle it
+- Private listening leaderboard shared across signed-in VP browsers and Desktop UI player windows
 - Six-band equalizer with automatically saved per-song profiles and a reload-cleared temporary all-song override
 - Queue recovery retries a failed track in place instead of silently skipping it
 - FX-gated, recording-specific timed lyrics and custom Now Playing scenes for supported songs
@@ -60,6 +61,34 @@ the ribbons still; playback and seeking still work normally.
 - Individual files >100 MB will be rejected by git.
 - The GitHub API allows 60 unauthenticated requests per IP per hour — plenty for normal use.
 - Playlists are per-browser since they live in `localStorage`. Export/import is not implemented yet.
+
+## Listening accounts
+
+Open **Stats → Create account** with a one-time invitation on the first device.
+On every other browser or Desktop UI player, use **Stats → Sign in** with that same
+name and password. The invitation is not needed again. Guest playback is never
+recorded; existing devices have no historic listening log to import.
+The hosted standalone desktop theaters share sign-in with VP on the same origin
+and count only their audible recording, not silent visual mirrors. An offline
+checkout on a different origin cannot inherit the hosted site's credentials.
+
+The leaderboard ranks individual recordings (covers remain distinct) by time
+played in **Today, Last 7 days, Last 30 days, This year, All time or Custom dates**.
+**Listening activity** shows the daily totals for all recordings or one song.
+Date boundaries are local to the device viewing the report. A repeat counts again;
+a seek, paused/buffered time, silent player volume, or a second upload does not.
+When devices simultaneously play the same recording, each wall-clock second counts
+once. Different simultaneous recordings each rank, but the overall listening time
+counts their overlapping seconds only once. VP cannot see the system volume or
+listening in another music app.
+
+While signed in, playback is queued locally and merged after reconnection. Allow VP
+to reconnect before clearing site data. Signing out stops tracking and hides the
+report; pending packets remain scoped to their original account. Only recording
+paths and the seconds played are sent. No playlists, passwords, history or database
+belong in the public repository. Accounts protect stats, not public media URLs.
+See [the private service runbook](server/listening/README.md) for invitations,
+recovery, storage, testing and deployment.
 
 ## Library filters
 

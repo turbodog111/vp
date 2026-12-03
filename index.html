@@ -6,7 +6,7 @@
 <title>vp</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="vp-build" content="2026-11-29-reality-covers">
+<meta name="vp-build" content="2026-12-02-listening-stats">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <script>
@@ -44,6 +44,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap">
 <link rel="stylesheet" href="styles.css?v=20261130-prism">
+<link rel="stylesheet" href="listening.css?v=20261202">
 <link rel="stylesheet" href="lyric-workbench.css?v=20261023-synced-lyrics">
 <link rel="stylesheet" href="override.css?v=20261026-override">
 <link rel="stylesheet" href="kuu.css?v=20261118-mv">
@@ -94,6 +95,7 @@
     <button class="tab active" type="button" data-view="library">Library</button>
     <button class="tab" type="button" data-view="playlists">Playlists</button>
     <button class="tab" type="button" data-view="now">Now Playing</button>
+    <button class="tab" type="button" data-view="stats">Stats</button>
   </nav>
 
   <div id="storage-status" role="status" hidden>
@@ -178,6 +180,38 @@
       <div id="playlists-container"></div>
     </section>
 
+    <section id="view-stats" class="view" aria-labelledby="stats-heading">
+      <div class="stats-inner">
+        <header class="stats-head">
+          <h1 id="stats-heading">Listening stats</h1>
+          <div id="stats-account" hidden><span id="stats-who"></span> <button id="stats-logout" type="button" class="ghost">Sign out</button></div>
+        </header>
+        <form id="stats-auth">
+          <label>Account name<input name="username" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+          <label>Password<input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+          <label id="stats-invite-label" hidden>One-time invitation<input name="invite" type="password" autocomplete="off" disabled></label>
+          <div class="stats-actions"><button id="stats-auth-submit" type="submit">Sign in</button>
+            <button id="stats-mode" type="button" class="ghost">Create account</button></div>
+          <small>Listening history is private and starts when you sign in.</small>
+        </form>
+        <div id="stats-report" hidden>
+          <div class="stats-tools">
+            <label>Period<select id="stats-period"><option value="today">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option></select></label>
+            <div id="stats-dates" hidden><label>From<input type="date" id="stats-from"></label><label>Through<input type="date" id="stats-to"></label></div>
+            <button id="stats-refresh" type="button" class="icon-btn" title="Sync listening stats" aria-label="Sync listening stats">&#8635;</button>
+          </div>
+          <dl class="stats-metrics"><div><dt>Listening time</dt><dd id="stats-total"></dd></div><div><dt>Recordings</dt><dd id="stats-count"></dd></div><div><dt>Active days</dt><dd id="stats-days"></dd></div></dl>
+          <section id="stats-activity" hidden aria-labelledby="stats-activity-heading">
+            <div class="stats-chart-head"><h2 id="stats-activity-heading">Listening activity</h2>
+              <select id="stats-focus" aria-label="Recording for listening activity"><option value="">All recordings</option></select></div>
+            <div id="stats-bars" aria-hidden="true"></div><div id="stats-axis"></div>
+            <details id="stats-breakdown"><summary>Daily totals</summary><dl id="stats-day-list"></dl></details>
+          </section>
+          <h2>Top recordings</h2><p id="stats-empty"></p><ol id="stats-ranking"></ol>
+        </div>
+        <p id="stats-status" role="status"></p>
+      </div>
+    </section>
     <section id="view-lyrics" class="view lyric-studio">
       <header class="lyric-studio-heading">
         <div><h1>Lyric studio</h1><div id="lyric-recording">Choose a song from the library</div></div>
@@ -701,7 +735,9 @@
 <script src="song-motion-fx.js?v=20261129-reality-covers"></script>
 <script src="lyric-workbench.js?v=20261128-ink-score"></script>
 <script src="prism-stage.js?v=20261130-prism"></script>
-<script src="app.js?v=20261130-prism"></script>
+<script src="listening-core.js?v=20261202"></script>
+<script src="listening-ui.js?v=20261202"></script>
+<script src="app.js?v=20261202-listening"></script>
 <script src="audio-recovery.js?v=20261130-wake"></script>
 </body>
 </html>
