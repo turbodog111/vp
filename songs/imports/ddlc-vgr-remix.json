@@ -16,7 +16,9 @@
   "video": {
     "asset": "ddlc-vgr-remix.mp4",
     "release": "vp-recordings-20261205",
-    "url": "https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/ddlc-vgr-remix.mp4",
+    "releaseUrl": "https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/ddlc-vgr-remix.mp4",
+    "mediaRevision": "bf280cebc0be80035f4d058999e171bfcb57a0a7",
+    "url": "https://raw.githubusercontent.com/turbodog111/vp/bf280cebc0be80035f4d058999e171bfcb57a0a7/songs/videos/ddlc-vgr-remix.mp4",
     "width": 1920,
     "height": 1080,
     "frameRate": "30000/1001",

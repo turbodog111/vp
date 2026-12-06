@@ -138,7 +138,12 @@ test('release-backed reference videos use the right soundtrack and only one play
     const rows=library.filter(row=>'songs/'+row.name===song.path);
     assert.equal(rows.length,1); assert.equal(rows[0].audioRevision,receipt.audioRevision);
     assert.equal(receipt.source,'https://www.youtube.com/watch?v='+id);
-    assert.equal(film.url,'https://github.com/turbodog111/vp/releases/download/'+film.release+'/'+film.asset);
+    const releaseUrl='https://github.com/turbodog111/vp/releases/download/'+film.release+'/'+film.asset;
+    if (film.mediaRevision) {
+      assert.match(film.mediaRevision,/^[0-9a-f]{40}$/);
+      assert.equal(film.releaseUrl,releaseUrl);
+      assert.equal(film.url,'https://raw.githubusercontent.com/turbodog111/vp/'+film.mediaRevision+'/songs/videos/'+film.asset);
+    } else assert.equal(film.url,releaseUrl);
     assert.equal(c.referenceVideoTrack(song).url,film.url); assert.equal(c.activeFxTheme(song),'reference-video');
     assert.equal(film.width,width); assert.equal(film.height,height); assert.match(film.sha256,/^[0-9a-f]{64}$/);
     assert.equal(film.audioDuration,receipt.duration);

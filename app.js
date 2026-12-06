@@ -58,7 +58,7 @@ const REFERENCE_VIDEO_TRACKS = {
     title: 'Unity'
   },
   'songs/Video Game Remixes - Doki Doki Literature Club! (Remix).m4a': {
-    url: 'https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/ddlc-vgr-remix.mp4',
+    url: 'https://raw.githubusercontent.com/turbodog111/vp/bf280cebc0be80035f4d058999e171bfcb57a0a7/songs/videos/ddlc-vgr-remix.mp4',
     title: 'Doki Doki Literature Club! (Remix)'
   }
 };
