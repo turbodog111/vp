@@ -2585,6 +2585,9 @@ function syncReferenceVideo(forceSeek = false) {
   const track = referenceVideoTrack(song);
   const shouldLoad = tetoFxEnabled && !!track;
   const shouldShow = shouldLoad && !document.hidden && isNowViewActive() && audioElementMatchesCurrentSong(audio);
+  // A visible film needs some read-ahead for WebKit to seek without repeatedly stalling.
+  const preload = !shouldShow ? 'none' : (playbackWantsToPlay || !audio.paused ? 'auto' : 'metadata');
+  if (referenceVideo.preload !== preload) referenceVideo.preload = preload;
   // Don't fetch large films just because a playlist advanced in the background.
   if (!shouldLoad || (!shouldShow && referenceVideo.dataset.songPath !== song?.path)) {
     if (!referenceVideoSource && !referenceVideoFailed) return;

@@ -225,7 +225,7 @@ test('reference player loads only on screen, follows paused seeks and cannot res
     pause() { this.paused = true; }, play() { plays++; this.paused = false; return Promise.resolve(); } };
   const c = vm.createContext({ referenceVideo:v, currentSong:()=>song, referenceVideoTrack:()=>movie,
     window:{SongMotionFx:{track:()=>({sourceFilm:movie})}}, isNowViewActive:()=>nowView,
-    audioElementMatchesCurrentSong:()=>true, audio:{currentTime:2.03,playbackRate:1,paused:true,readyState:4},
+    audioElementMatchesCurrentSong:()=>true, playbackWantsToPlay:false, audio:{currentTime:2.03,playbackRate:1,paused:true,readyState:4},
     document:{hidden:false,body:{classList:{remove(){},toggle(){}}},
       createElement:name=>{assert.equal(name,'source');return {addEventListener(type,fn){this[type]=fn;}};}},
     performance:{now:()=>now}, referenceVideoSource:null, referenceVideoStartTime:null,
@@ -233,15 +233,18 @@ test('reference player loads only on screen, follows paused seeks and cannot res
     tetoFxEnabled:true, referenceVideoGeneration:0, referenceVideoPlayPending:false,
     referenceVideoFailed:false, lastReferenceVideoCorrectionAt:0 });
   vm.runInContext(extract('syncReferenceVideo'), c);
-  c.syncReferenceVideo(); assert.equal(loads,0);
+  c.syncReferenceVideo(); assert.equal(loads,0); assert.equal(v.preload,'none');
   nowView=true; c.document.hidden=true; c.syncReferenceVideo(); assert.equal(loads,0);
   c.document.hidden=false; c.syncReferenceVideo(); assert.equal(loads,1);
+  assert.equal(v.preload,'metadata','opening a paused film does not prefetch the full recording');
   assert.equal(v.source.type,'video/mp4'); assert.equal(v.source.src,movie.url);
   const old=v.source;
   assert.equal(v.currentTime,2.03); assert.equal(plays,0);
   c.audio.currentTime=2.16; c.syncReferenceVideo(); assert.equal(v.currentTime,2.16);
+  c.playbackWantsToPlay=true; c.syncReferenceVideo(); assert.equal(v.preload,'auto','an in-flight seek with resume intent keeps its buffer');
   c.audio.paused=false; c.syncReferenceVideo(); assert.equal(plays,0,'wait for actual audio movement');
   c.audio.currentTime=2.19; c.syncReferenceVideo(); await Promise.resolve(); assert.equal(plays,1);
+  assert.equal(v.preload,'auto','playing the visible film enables seek read-ahead');
   v.readyState=4; v.currentTime=c.audio.currentTime+.29; now+=1000;
   c.syncReferenceVideo(); assert.equal(v.currentTime,c.audio.currentTime,'remove a settled lead');
   c.audio.currentTime=3.19; v.currentTime=3.08; now+=1000;
@@ -251,6 +254,7 @@ test('reference player loads only on screen, follows paused seeks and cannot res
   v.ended=true; v.paused=true; v.currentTime=v.duration; c.audio.currentTime=20;
   c.syncReferenceVideo(true); assert.equal(plays,1);
   nowView=false; song.path='songs/another.m4a'; c.syncReferenceVideo();
+  assert.equal(v.preload,'none');
   assert.equal(v.source,undefined); assert.equal(v.dataset.songPath,undefined);
   assert.doesNotThrow(()=>old.error(),'an error dispatched after removing a source is ignored');
 });
