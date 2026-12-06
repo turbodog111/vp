@@ -1,0 +1,29 @@
+{
+  "recording": "songs/TheFatRat - Unity.m4a",
+  "title": "Unity",
+  "artist": "TheFatRat",
+  "source": "https://www.youtube.com/watch?v=n8X9_MgEdCg",
+  "sourceTitle": "TheFatRat - Unity",
+  "sourceChannel": "TheFatRat",
+  "rendition": "Complete original recording from TheFatRat's channel.",
+  "duration": 249.057234,
+  "encoding": "Original stereo AAC; all audio packets preserved without re-encoding, faststart",
+  "sourceAudioSha256": "9153ed99f8558f49bac6ee0fac9ca7499baeca6c93fcecc220f5d7b9033ccf85",
+  "outputAudioSha256": "46095a12871d56cc01fda1eb1e9914e0c3421f64dd2412940e578c879d3d97bc",
+  "importDate": "2026-12-05",
+  "audioTag": "vp-recordings-20261205",
+  "audioRevision": "f42fc6c8f08d1fc8516149dc1366df422e65af92",
+  "video": {
+    "asset": "thefatrat-unity.mp4",
+    "release": "vp-recordings-20261205",
+    "url": "https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/thefatrat-unity.mp4",
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "25/1",
+    "videoDuration": 248.96,
+    "audioDuration": 249.057234,
+    "bytes": 16452377,
+    "sha256": "55e455f72ab901dde0f395b5d0171cad7c97f152e7c95faf617d6acc435393c4",
+    "encoding": "Original untrimmed H.264 picture, stream-copied with the VP AAC soundtrack; faststart."
+  }
+}

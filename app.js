@@ -48,6 +48,18 @@ const REFERENCE_VIDEO_TRACKS = {
   'songs/Rudy Chery (upload) - Jensen Huang Is Back And More Powerful Than Ever.m4a': {
     url: 'https://github.com/turbodog111/vp/releases/download/wallstreet-and-jensen-films-v1/jensen-huang-is-back.mp4',
     title: 'Jensen Huang Is Back And More Powerful Than Ever'
+  },
+  'songs/Phantom Planet - California.m4a': {
+    url: 'https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/phantom-planet-california.mp4',
+    title: 'California'
+  },
+  'songs/TheFatRat - Unity.m4a': {
+    url: 'https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/thefatrat-unity.mp4',
+    title: 'Unity'
+  },
+  'songs/Video Game Remixes - Doki Doki Literature Club! (Remix).m4a': {
+    url: 'https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/ddlc-vgr-remix.mp4',
+    title: 'Doki Doki Literature Club! (Remix)'
   }
 };
 

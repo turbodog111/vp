@@ -122,14 +122,17 @@ test('Outsing the Angels uses its own full-length official film, not a duplicate
   assert.ok(Math.abs(receipt.video.videoDuration-receipt.duration)<1/24);
 });
 
-test('both November parody clips use their original films without new playlist entries', () => {
+test('release-backed reference videos use the right soundtrack and only one playlist entry per recording', () => {
   const library=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/manifest.json')));
   const c=context(['hasTheatreAndVideo','songVisualMode','referenceVideoTrack','activeFxTheme'], {
     window:{}, unavailableFilmPath:null, tetoFxEnabled:true
   });
   vm.runInContext(APP.slice(APP.indexOf('const PDOOM_AUDIO_PATH'),APP.indexOf('const SUPPORTED_LYRIC_TRACKS')),c);
   for (const [key, id, width, height] of [['wallstreet-boys-i-want-it-that-way','e8-uBi4XWUw',1920,1080],
-    ['jensen-huang-is-back','450oH6d-hWA',960,720]]) {
+    ['jensen-huang-is-back','450oH6d-hWA',960,720],
+    ['phantom-planet-california','wq-S8CIU7VA',640,480],
+    ['thefatrat-unity','n8X9_MgEdCg',1920,1080],
+    ['ddlc-vgr-remix','mI27tiXjVpI',1920,1080]]) {
     const receipt=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/imports',key+'.json')));
     const song={path:receipt.recording}, film=receipt.video;
     const rows=library.filter(row=>'songs/'+row.name===song.path);

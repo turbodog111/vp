@@ -1,0 +1,29 @@
+{
+  "recording": "songs/Video Game Remixes - Doki Doki Literature Club! (Remix).m4a",
+  "title": "Doki Doki Literature Club! (Remix)",
+  "artist": "Video Game Remixes",
+  "source": "https://www.youtube.com/watch?v=mI27tiXjVpI",
+  "sourceTitle": "Doki Doki Literature Club! (Remix)",
+  "sourceChannel": "Video Game Remixes",
+  "rendition": "Video Game Remixes' rendition of Dan Salvato's Doki Doki Literature Club! main theme.",
+  "duration": 146.076735,
+  "encoding": "Original stereo AAC; all audio packets preserved without re-encoding, faststart",
+  "sourceAudioSha256": "6736aec2f191fce34dfe54f2c62b471849ffe35279684a5321db29ad66bc8610",
+  "outputAudioSha256": "15521ffc520038cb541e766dd4c498658c60c116e2b1a8eb47ec7360c16d71af",
+  "importDate": "2026-12-05",
+  "audioTag": "vp-recordings-20261205",
+  "audioRevision": "f42fc6c8f08d1fc8516149dc1366df422e65af92",
+  "video": {
+    "asset": "ddlc-vgr-remix.mp4",
+    "release": "vp-recordings-20261205",
+    "url": "https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/ddlc-vgr-remix.mp4",
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30000/1001",
+    "videoDuration": 146.012533,
+    "audioDuration": 146.076735,
+    "bytes": 45268551,
+    "sha256": "c4abb5407a003a50e59100a7242ed015c677e932c049cdd7d32ebb109e8b3bda",
+    "encoding": "Original untrimmed H.264 picture, stream-copied with the VP AAC soundtrack; faststart."
+  }
+}

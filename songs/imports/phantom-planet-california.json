@@ -1,0 +1,29 @@
+{
+  "recording": "songs/Phantom Planet - California.m4a",
+  "title": "California",
+  "artist": "Phantom Planet",
+  "source": "https://www.youtube.com/watch?v=wq-S8CIU7VA",
+  "sourceTitle": "Phantom Planet - California",
+  "sourceChannel": "Phantom Planet",
+  "rendition": "Official music video soundtrack; complete recording.",
+  "duration": 192.446984,
+  "encoding": "Original stereo AAC; all audio packets preserved without re-encoding, faststart",
+  "sourceAudioSha256": "90c778aed660a8a8f92f16b77b9c97c7f7a598d6b397b75bfedd0c7bfd2471e3",
+  "outputAudioSha256": "19367c2c823eff8adad46f468c01fb89dcbf0d047ea8aa0bf1a1f7436a41fb86",
+  "importDate": "2026-12-05",
+  "audioTag": "vp-recordings-20261205",
+  "audioRevision": "f42fc6c8f08d1fc8516149dc1366df422e65af92",
+  "video": {
+    "asset": "phantom-planet-california.mp4",
+    "release": "vp-recordings-20261205",
+    "url": "https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/phantom-planet-california.mp4",
+    "width": 640,
+    "height": 480,
+    "frameRate": "30000/1001",
+    "videoDuration": 192.3922,
+    "audioDuration": 192.446984,
+    "bytes": 13537382,
+    "sha256": "0247f43b23c9d1e87e2a1a21215862d6cb811ac0c00b225235d73a34fd393883",
+    "encoding": "Original untrimmed H.264 picture, stream-copied with the VP AAC soundtrack; faststart."
+  }
+}

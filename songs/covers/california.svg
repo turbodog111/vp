@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>California: the coastal highway at sunset</title>
+  <defs>
+    <linearGradient id='sky' x2='0' y2='1' gradientUnits='objectBoundingBox'>
+      <stop stop-color='#e79394'/><stop offset='1' stop-color='#ffe3a9'/>
+    </linearGradient>
+  </defs>
+  <path fill='url(#sky)' d='M0 0h100v62H0z'/>
+  <circle fill='#fff0bd' cx='27' cy='31' r='14'/>
+  <path fill='#927584' d='M0 49 13 46 22 47 37 42 49 45 59 41 75 46 89 44 100 48v7H0z'/>
+  <path fill='#547f88' d='M0 51h100v49H0z'/>
+  <path stroke='#b8ccbb' stroke-width='1.4' d='M0 56h25m5 0h12M10 61h15m2 0h6M2 68h9m12 6h13M0 86h13'/>
+  <path fill='#975c4d' d='M100 24 90 30 86 36 74 39 68 47 58 51 66 54 52 60 44 65 36 72 20 77 13 88 0 94v6h100z'/>
+  <path fill='#d99268' d='m100 29-10 8-13 6-7 7 11 2-20 7-13 9-11 6 12-3 20-11 16-5 15-3z'/>
+  <path fill='#333b49' d='M100 48c-7 2-26 5-30 11-2 5 14 8 8 14-8 7-49 13-66 27h27c16-11 45-16 48-26 3-9-18-11-14-16 5-5 19-7 27-9z'/>
+  <path fill='none' stroke='#ffe19b' stroke-width='1.1' stroke-dasharray='5 3' d='M27 100c20-15 49-17 55-27 4-7-14-12-11-15 3-4 15-7 24-9'/>
+  <path fill='none' stroke='#f6c89c' stroke-width='.8' d='M0 93c8-3 12-5 15-10m14-7 9-4m8-6 10-6'/>
+</svg>
