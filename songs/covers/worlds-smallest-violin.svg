@@ -1,0 +1,22 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>A miniature violin and bow on blue-green case velvet</title>
+  <defs>
+    <linearGradient id="velvet" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#163740"/><stop offset="1" stop-color="#387671"/></linearGradient>
+    <linearGradient id="varnish" x2="1" y2=".3" gradientUnits="objectBoundingBox"><stop stop-color="#963e28"/><stop offset=".45" stop-color="#efb761"/><stop offset="1" stop-color="#ae4a2a"/></linearGradient>
+  </defs>
+  <path fill="url(#velvet)" d="M0 0h100v100H0z"/>
+  <rect x="4" y="4" width="92" height="92" rx="12" fill="none" stroke="#95ba9a" stroke-opacity=".55"/>
+  <g transform="rotate(29 50 50)">
+    <path d="M46 42c-9-5-16 1-14 9 0 4 4 7 6 9-4 0-6-1-7-3 2 5 3 8 0 12-7 10-1 21 10 23 3 1 6 0 9-1 4 1 8 1 11 0 12-4 14-16 7-24-3-4-2-7 0-11-2 3-5 4-7 3 3-3 6-6 6-10 1-7-7-12-13-7z" fill="url(#varnish)" stroke="#432e2c" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M47.7 22h4.2l1.8 32h-7.5z" fill="#352a2a"/>
+    <path d="m48 25-1-12q3-6 7-1l-2 13z" fill="#bc7646" stroke="#402c2a" stroke-width="1.4"/>
+    <g fill="#392c29"><ellipse cx="45" cy="17" rx="2.6" ry="1.5"/><ellipse cx="54.5" cy="19" rx="2.6" ry="1.5"/><ellipse cx="45.8" cy="22" rx="2.3" ry="1.3"/></g>
+    <path d="M45 75h10l-4 13h-2z" fill="#48312d"/>
+    <path d="m44 65 3-2h6l3 2-1 2H45z" fill="#f5d799"/>
+    <path d="M41 57c2-2 4 0 2 3-3 4-5 8-3 9m21-12c-2-2-4 0-2 3 3 4 5 8 3 9" fill="none" stroke="#573728" stroke-width="1.65" stroke-linecap="round"/>
+    <path d="m49 23-1 54m3-54 1 54" fill="none" stroke="#f5e0b2" stroke-width=".57"/>
+  </g>
+  <path d="M15 33q35 11 71 25" fill="none" stroke="#e7c882" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="m15 33 70 28" fill="none" stroke="#fff0c8" stroke-width=".75"/>
+  <path d="m78 55 8 3-1.2 3-8-3z" fill="#49302b"/>
+</svg>

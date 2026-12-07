@@ -57,6 +57,10 @@ const REFERENCE_VIDEO_TRACKS = {
     url: 'https://github.com/turbodog111/vp/releases/download/vp-recordings-20261205/thefatrat-unity.mp4',
     title: 'Unity'
   },
+  "songs/AJR (clean edit by 6.2 Astra) - World's Smallest Violin (Clean).m4a": {
+    url: 'https://raw.githubusercontent.com/turbodog111/vp/500c9828e23e93f5c418cd9b9f5adff3e7964bd1/songs/videos/ajr-smallest-violin-clean.mp4',
+    title: "World's Smallest Violin (Clean)"
+  },
   'songs/Video Game Remixes - Doki Doki Literature Club! (Remix).m4a': {
     url: 'https://raw.githubusercontent.com/turbodog111/vp/bf280cebc0be80035f4d058999e171bfcb57a0a7/songs/videos/ddlc-vgr-remix.mp4',
     title: 'Doki Doki Literature Club! (Remix)'

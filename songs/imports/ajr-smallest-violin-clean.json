@@ -1,0 +1,49 @@
+{
+  "recording": "songs/AJR (clean edit by 6.2 Astra) - World's Smallest Violin (Clean).m4a",
+  "title": "World's Smallest Violin (Clean)",
+  "artist": "AJR (clean edit by 6.2 Astra)",
+  "source": "https://www.youtube.com/watch?v=PEnJbjBuxnw",
+  "sourceTitle": "AJR - World's Smallest Violin (Official Video)",
+  "sourceChannel": "AJR",
+  "rendition": "Unofficial clean edit of the complete music-video recording. Original performance: AJR. Clean edit: 6.2 Astra.",
+  "duration": 187.083175,
+  "encoding": "AAC-LC stereo, 44100 Hz, 256 kb/s target, faststart",
+  "sourceAudioSha256": "9c164a3b36dc5dc2a6e065bef3008fdc6cad2f8a78802ac601990309af2e5504",
+  "outputAudioSha256": "879853ab984d15f61e9f11ddb7828e0aa9e3c993565986a589c8424323039297",
+  "audioPacketSha256": "568b050214dbcc15517280bd68073f1d73e16508b1be1234418fb2dcb56ab3ea",
+  "importDate": "2026-12-06",
+  "audioTag": "vp-ajr-clean-20261206",
+  "audioRevision": "500c9828e23e93f5c418cd9b9f5adff3e7964bd1",
+  "edit": {
+    "instrumentalSource": "https://www.youtube.com/watch?v=yReTxBr7zko",
+    "instrumentalChannel": "AJRInstrumentals",
+    "instrumentalSha256": "9d3e42d24a191f52abeafdb6054894efe7fde35850e8fb1934a2ec76654ab56b",
+    "sampleRate": 44100,
+    "samplesPerChannel": 8250368,
+    "instrumentalSampleOffsetFromVideo": -59594,
+    "method": "Sample-aligned, level- and EQ-matched instrumental with complementary raised-cosine crossfades. Original PCM unchanged outside the six windows before AAC encoding.",
+    "windowFields": ["fadeInStart", "instrumentalOnlyStart", "instrumentalOnlyEnd", "fadeOutEnd"],
+    "windowsSeconds": [
+      {"target": "God", "times": [24.072993, 24.101995, 24.390998, 24.410998]},
+      {"target": "God", "times": [26.141995, 26.170998, 26.457007, 26.480000]},
+      {"target": "profanity", "times": [28.704989, 28.720998, 29.068005, 29.084989]},
+      {"target": "God", "times": [90.279887, 90.308889, 90.597891, 90.617891]},
+      {"target": "God", "times": [92.348889, 92.377891, 92.663900, 92.686893]},
+      {"target": "profanity", "times": [94.911882, 94.927891, 95.274898, 95.291882]}
+    ]
+  },
+  "video": {
+    "asset": "ajr-smallest-violin-clean.mp4",
+    "mediaRevision": "500c9828e23e93f5c418cd9b9f5adff3e7964bd1",
+    "url": "https://raw.githubusercontent.com/turbodog111/vp/500c9828e23e93f5c418cd9b9f5adff3e7964bd1/songs/videos/ajr-smallest-violin-clean.mp4",
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30000/1001",
+    "videoDuration": 187.020167,
+    "audioDuration": 187.083175,
+    "bytes": 59025736,
+    "sha256": "86227f9d7c5827e207b2443cc377a770a4c44ab9d05267b83996a8a81e37e972",
+    "audioPacketSha256": "568b050214dbcc15517280bd68073f1d73e16508b1be1234418fb2dcb56ab3ea",
+    "encoding": "Source H.264 picture copied unchanged; the only audio stream is the VP clean AAC edit."
+  }
+}

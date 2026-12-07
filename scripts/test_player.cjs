@@ -122,7 +122,7 @@ test('Outsing the Angels uses its own full-length official film, not a duplicate
   assert.ok(Math.abs(receipt.video.videoDuration-receipt.duration)<1/24);
 });
 
-test('release-backed reference videos use the right soundtrack and only one playlist entry per recording', () => {
+test('hosted reference videos use the right soundtrack and only one playlist entry per recording', () => {
   const library=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/manifest.json')));
   const c=context(['hasTheatreAndVideo','songVisualMode','referenceVideoTrack','activeFxTheme'], {
     window:{}, unavailableFilmPath:null, tetoFxEnabled:true
@@ -132,6 +132,7 @@ test('release-backed reference videos use the right soundtrack and only one play
     ['jensen-huang-is-back','450oH6d-hWA',960,720],
     ['phantom-planet-california','wq-S8CIU7VA',640,480],
     ['thefatrat-unity','n8X9_MgEdCg',1920,1080],
+    ['ajr-smallest-violin-clean','PEnJbjBuxnw',1920,1080],
     ['ddlc-vgr-remix','mI27tiXjVpI',1920,1080]]) {
     const receipt=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/imports',key+'.json')));
     const song={path:receipt.recording}, film=receipt.video;
@@ -141,7 +142,8 @@ test('release-backed reference videos use the right soundtrack and only one play
     const releaseUrl='https://github.com/turbodog111/vp/releases/download/'+film.release+'/'+film.asset;
     if (film.mediaRevision) {
       assert.match(film.mediaRevision,/^[0-9a-f]{40}$/);
-      assert.equal(film.releaseUrl,releaseUrl);
+      if (film.release) assert.equal(film.releaseUrl,releaseUrl);
+      else assert.equal(film.mediaRevision,receipt.audioRevision);
       assert.equal(film.url,'https://raw.githubusercontent.com/turbodog111/vp/'+film.mediaRevision+'/songs/videos/'+film.asset);
     } else assert.equal(film.url,releaseUrl);
     assert.equal(c.referenceVideoTrack(song).url,film.url); assert.equal(c.activeFxTheme(song),'reference-video');
@@ -151,6 +153,30 @@ test('release-backed reference videos use the right soundtrack and only one play
     c.tetoFxEnabled=false; assert.equal(c.activeFxTheme(song),'off'); c.tetoFxEnabled=true;
     c.unavailableFilmPath=song.path; assert.equal(c.referenceVideoTrack(song),null);
     c.unavailableFilmPath=null;
+  }
+});
+
+test('AJR clean edition credits the editor and uses only clean media with FX on or off', () => {
+  const receipt=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/imports/ajr-smallest-violin-clean.json')));
+  const catalog=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/manifest.json')));
+  const c=context(['audioBaseName','audioFormatRank','preferredAudioFiles','prettyName','encodePath','mapCollectionItems'],{
+    AUDIO_EXTENSION_RE:/\.(mp3|m4a)$/i,AUDIO_FILE_RE:/\.(mp3|m4a)$/i,SONG_METADATA_OVERRIDES:{},
+    REPO_OWNER:'turbodog111',REPO_NAME:'vp'
+  });
+  const songs=c.mapCollectionItems({folder:'songs',id:'secular',label:'Secular'},catalog);
+  const clean=songs.filter(s=>s.path===receipt.recording);
+  assert.equal(clean.length,1);
+  assert.equal(clean[0].title,"World's Smallest Violin (Clean)");
+  assert.equal(clean[0].artist,'AJR (clean edit by 6.2 Astra)');
+  assert.equal(clean[0].url,'https://raw.githubusercontent.com/turbodog111/vp/'+receipt.audioRevision+'/'+c.encodePath(receipt.recording));
+  assert.match(receipt.audioPacketSha256,/^[0-9a-f]{64}$/);
+  assert.equal(receipt.video.audioPacketSha256,receipt.audioPacketSha256);
+  const edits=receipt.edit.windowsSeconds;
+  assert.deepEqual(edits.map(e=>e.target),['God','God','profanity','God','God','profanity']);
+  let end=0;
+  for(const {times:[a,b,c,d]} of edits){
+    assert.ok(end<a && a<b && b<c && c<d && d<receipt.duration);
+    end=d;
   }
 });
 
