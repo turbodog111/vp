@@ -1,0 +1,29 @@
+{
+  "recording": "songs/christian/Phil Wickham - Angels (Glory To God).m4a",
+  "title": "Angels (Glory To God)",
+  "artist": "Phil Wickham",
+  "source": "https://www.youtube.com/watch?v=NXQJDsubsO0",
+  "sourceTitle": "Phil Wickham - Angels (Glory To God) [Official Music Video]",
+  "sourceChannel": "Phil Wickham",
+  "duration": 240.047891,
+  "audioBytes": 3883044,
+  "encoding": "Complete stereo AAC soundtrack, stream-copied without re-encoding; faststart.",
+  "sourceAudioSha256": "c68e58c3f4ababd6d924992432632aa264eba33a951e621f1e5e46a01489074b",
+  "outputAudioSha256": "020621d859e24a7561a4b03bafedbec0ea3be3bdda047e97e659f41aa23dd426",
+  "audioTag": "vp-wickham-christmas-20261207",
+  "audioRevision": "378f8a00a7b75580c4f9f219bbd6e2ed18110fa0",
+  "importDate": "2026-12-07",
+  "video": {
+    "asset": "angels-glory-to-god.mp4",
+    "mediaRevision": "378f8a00a7b75580c4f9f219bbd6e2ed18110fa0",
+    "url": "https://raw.githubusercontent.com/turbodog111/vp/378f8a00a7b75580c4f9f219bbd6e2ed18110fa0/songs/videos/angels-glory-to-god.mp4",
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "24000/1001",
+    "videoDuration": 239.98975,
+    "soundtrack": "songs/christian/Phil Wickham - Angels (Glory To God).m4a",
+    "encoding": "Complete original H.264 picture, stream-copied without audio. VP synchronizes it to the library recording.",
+    "bytes": 102823846,
+    "sha256": "376b4d664cb5c2a4e6e3edfa9ffa800a413ffc9d5358c5f6a26f7a45a87d4bdb"
+  }
+}

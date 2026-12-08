@@ -1,0 +1,17 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>Two stained-glass wings rising toward a Christmas star</title>
+  <rect width='100' height='100' fill='#271e40'/>
+  <path fill='#423453' stroke='#d7a65b' stroke-width='1.4' d='M9 100V51Q10 19 50 4q40 15 41 47v49z'/>
+  <g stroke='#352540' stroke-width='2' stroke-linejoin='round'>
+    <path fill='#b26072' d='M10 37q14 13 24 9 17 10 16 38-23-3-40-47z'/>
+    <path fill='#efae86' d='M10 37q7 2 27 10l13 37-21-25z'/>
+    <path fill='#d87b85' d='m17 55 16 8 17 21-20-10z'/>
+    <path fill='#a06a97' d='m25 72 16 4 9 8-13 1z'/>
+    <path fill='#d48591' d='M90 37Q76 50 66 46 49 56 50 84q23-3 40-47z'/>
+    <path fill='#f6c694' d='M90 37q-7 2-27 10L50 84l21-25z'/>
+    <path fill='#d89095' d='m83 55-16 8-17 21 20-10z'/>
+    <path fill='#b180a4' d='m75 72-16 4-9 8 13 1z'/>
+  </g>
+  <path fill='#ffdf9d' d='m50 14 2.5 13 8.5 3-8.5 2.5L50 48l-2.5-15.5L39 30l8.5-3z'/>
+  <path fill='none' stroke='#ca9a62' d='m35 22 5 4m25-4-5 4M17 92h66'/>
+</svg>

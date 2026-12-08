@@ -37,6 +37,14 @@ const REFERENCE_VIDEO_TRACKS = {
     url: './songs/videos/hiroki.%20-%20My%20Way%2C%20So%20What!.mp4',
     title: 'My Way, So What!'
   },
+  'songs/christian/Phil Wickham - Angels (Glory To God).m4a': {
+    url: 'https://raw.githubusercontent.com/turbodog111/vp/378f8a00a7b75580c4f9f219bbd6e2ed18110fa0/songs/videos/angels-glory-to-god.mp4',
+    title: 'Angels (Glory To God)'
+  },
+  'songs/christian/Phil Wickham - God Rest Ye Merry Gentlemen.m4a': {
+    url: 'https://raw.githubusercontent.com/turbodog111/vp/378f8a00a7b75580c4f9f219bbd6e2ed18110fa0/songs/videos/god-rest-ye-merry-gentlemen.mp4',
+    title: 'God Rest Ye Merry Gentlemen'
+  },
   'songs/christian/Cory Asbury - Outsing the Angels.m4a': {
     url: 'https://github.com/turbodog111/vp/releases/download/christian-media-20261129/outsing-the-angels.mp4',
     title: 'Outsing the Angels'

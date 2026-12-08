@@ -80,7 +80,8 @@ test('a revised audio file keeps its playlist identity but cannot reuse an older
 test('media-pack songs retain normal identity and resolve to this repo at a fixed revision', async () => {
   const folder='songs/christian', collection={folder,id:'christian',label:'Christian'};
   const catalog=JSON.parse(fs.readFileSync(path.join(ROOT,folder,'manifest.json')));
-  const receipts=['long-expected-joy','damascus-road','reckless-love','goodness-of-god','way-maker','raise-a-hallelujah','graves-into-gardens']
+  const receipts=['long-expected-joy','damascus-road','reckless-love','goodness-of-god','way-maker','raise-a-hallelujah','graves-into-gardens',
+    'god-rest-ye-merry-gentlemen','angels-glory-to-god']
     .map(key=>JSON.parse(fs.readFileSync(path.join(ROOT,'songs/imports',key+'.json'))));
   const calls=[];
   const c=context(['audioBaseName','audioFormatRank','preferredAudioFiles','prettyName','encodePath','mapCollectionItems','fetchCollectionGitHub','songRef'],{
@@ -123,7 +124,8 @@ test('Outsing the Angels uses its own full-length official film, not a duplicate
 });
 
 test('hosted reference videos use the right soundtrack and only one playlist entry per recording', () => {
-  const library=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/manifest.json')));
+  const paths=['songs','songs/christian'].flatMap(folder=>
+    JSON.parse(fs.readFileSync(path.join(ROOT,folder,'manifest.json'))).map(row=>({...row,path:folder+'/'+row.name})));
   const c=context(['hasTheatreAndVideo','songVisualMode','referenceVideoTrack','activeFxTheme'], {
     window:{}, unavailableFilmPath:null, tetoFxEnabled:true
   });
@@ -133,10 +135,12 @@ test('hosted reference videos use the right soundtrack and only one playlist ent
     ['phantom-planet-california','wq-S8CIU7VA',640,480],
     ['thefatrat-unity','n8X9_MgEdCg',1920,1080],
     ['ajr-smallest-violin-clean','PEnJbjBuxnw',1920,1080],
+    ['god-rest-ye-merry-gentlemen','3aSQSQpAexw',1920,1080],
+    ['angels-glory-to-god','NXQJDsubsO0',1920,1080],
     ['ddlc-vgr-remix','mI27tiXjVpI',1920,1080]]) {
     const receipt=JSON.parse(fs.readFileSync(path.join(ROOT,'songs/imports',key+'.json')));
     const song={path:receipt.recording}, film=receipt.video;
-    const rows=library.filter(row=>'songs/'+row.name===song.path);
+    const rows=paths.filter(row=>row.path===song.path);
     assert.equal(rows.length,1); assert.equal(rows[0].audioRevision,receipt.audioRevision);
     assert.equal(receipt.source,'https://www.youtube.com/watch?v='+id);
     const releaseUrl='https://github.com/turbodog111/vp/releases/download/'+film.release+'/'+film.asset;
@@ -148,8 +152,9 @@ test('hosted reference videos use the right soundtrack and only one playlist ent
     } else assert.equal(film.url,releaseUrl);
     assert.equal(c.referenceVideoTrack(song).url,film.url); assert.equal(c.activeFxTheme(song),'reference-video');
     assert.equal(film.width,width); assert.equal(film.height,height); assert.match(film.sha256,/^[0-9a-f]{64}$/);
-    assert.equal(film.audioDuration,receipt.duration);
-    assert.ok(Math.abs(film.videoDuration-film.audioDuration)<.15);
+    if (film.soundtrack) assert.equal(film.soundtrack,song.path);
+    else assert.equal(film.audioDuration,receipt.duration);
+    assert.ok(Math.abs(film.videoDuration-receipt.duration)<.15);
     c.tetoFxEnabled=false; assert.equal(c.activeFxTheme(song),'off'); c.tetoFxEnabled=true;
     c.unavailableFilmPath=song.path; assert.equal(c.referenceVideoTrack(song),null);
     c.unavailableFilmPath=null;

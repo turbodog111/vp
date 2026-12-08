@@ -1,0 +1,29 @@
+{
+  "recording": "songs/christian/Phil Wickham - God Rest Ye Merry Gentlemen.m4a",
+  "title": "God Rest Ye Merry Gentlemen",
+  "artist": "Phil Wickham",
+  "source": "https://www.youtube.com/watch?v=3aSQSQpAexw",
+  "sourceTitle": "Phil Wickham \u2013 God Rest Ye Merry Gentlemen (Official Lyric Visualizer)",
+  "sourceChannel": "Phil Wickham",
+  "duration": 164.04898,
+  "audioBytes": 2653971,
+  "encoding": "Complete stereo AAC soundtrack, stream-copied without re-encoding; faststart.",
+  "sourceAudioSha256": "982b0ffbcbe547305a065b84babfbaa20dbf85e1da4441a3e2812100c5ec7df5",
+  "outputAudioSha256": "395f8dba3e1949aabd73f9d53cc5695e1bf7dc7f4dd14d573820d522af704998",
+  "audioTag": "vp-wickham-christmas-20261207",
+  "audioRevision": "378f8a00a7b75580c4f9f219bbd6e2ed18110fa0",
+  "importDate": "2026-12-07",
+  "video": {
+    "asset": "god-rest-ye-merry-gentlemen.mp4",
+    "mediaRevision": "378f8a00a7b75580c4f9f219bbd6e2ed18110fa0",
+    "url": "https://raw.githubusercontent.com/turbodog111/vp/378f8a00a7b75580c4f9f219bbd6e2ed18110fa0/songs/videos/god-rest-ye-merry-gentlemen.mp4",
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "60/1",
+    "videoDuration": 164,
+    "soundtrack": "songs/christian/Phil Wickham - God Rest Ye Merry Gentlemen.m4a",
+    "encoding": "Complete original H.264 picture, stream-copied without audio. VP synchronizes it to the library recording.",
+    "bytes": 27373498,
+    "sha256": "3ae7320f814e4e42884658377fb0dc948b975bebc834b9585281ee6625ad7341"
+  }
+}
