@@ -151,6 +151,23 @@ const SUPPORTED_LYRIC_TRACKS = {
     lyricTitle: 'ENCORE DANCE',
     hideSection: true
   },
+  'songs/joshua glass & gemini 4 carbon feat. kasane teto sv - encore dance (japanese vocaloid remix)': {
+    dataUrl: './songs/lyrics/encore-dance.json',
+    scene: 'parallel-lyrics',
+    visualTheme: 'encore-dance',
+    variant: 'jp',
+    lyricTitle: 'ENCORE DANCE',
+    hideSection: true
+  },
+  'songs/joshua glass & gemini 4 carbon feat. moonlit star - encore dance (english vocaloid remix)': {
+    dataUrl: './songs/lyrics/encore-dance.json',
+    scene: 'parallel-lyrics',
+    visualTheme: 'encore-dance',
+    variant: 'en',
+    languageMode: 'en-only',
+    lyricTitle: 'ENCORE DANCE',
+    hideSection: true
+  },
   'songs/kasane teto - waiting for tomorrow': {
     dataUrl: './songs/lyrics/waiting-for-tomorrow.json',
     scene: 'story-theater',
